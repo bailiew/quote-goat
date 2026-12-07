@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#67c1ee">
+<title>Quote Goat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14233b;--soft:#4c5d76;--line:#d5deea;--wash:#eef4fa;--sun:#ffcb2e;--sun-d:#d99a00;--pink:#cf1f6b;--green:#19703a;--green-w:#dff5e0;
+ --display:"Jersey 10","Courier New",monospace;--text:"Atkinson Hyperlegible",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#67c1ee;color:var(--ink);font:16px/1.4 var(--text)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#sky{position:fixed;left:0;top:0;display:block;image-rendering:pixelated}
+#app{position:fixed;left:0;right:0;top:0;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.gap{flex:1;min-height:104px;position:relative}
+.panel{background:#fff;border:6px solid var(--ink);clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));padding:16px;flex:none;max-height:100%;overflow:auto}
+h1{font:400 clamp(84px,27vw,124px)/.72 var(--display);color:#fff;text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),4px 8px var(--ink),-4px 8px var(--ink);padding:14px 6px 0}
+.go.day{background:var(--pink);color:#fff;border-bottom-color:#8d0f46!important;margin-bottom:14px}
+h2{font:400 22px/1.2 var(--display);margin-bottom:8px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.cats button,.diff button{min-height:48px;border:2px solid var(--line);background:#fff;font-weight:700;padding:4px}
+.diff{margin-bottom:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cats button[aria-pressed=true],.diff button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.go{border-bottom:6px solid var(--sun-d)!important;width:100%;min-height:56px;border:0;background:var(--sun);font:400 27px/1 var(--display);padding-top:4px}
+.go:active{transform:translateY(3px)}
+.plain{width:100%;min-height:44px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:6px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:flex-start;gap:8px;flex:none}
+.chip,.quit{clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+.chip{background:var(--ink);color:#fff;padding:6px 12px;line-height:1.2;font-size:14px}
+.chip b{display:block;font:400 22px/1.15 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{justify-self:start}
+.chip.r{text-align:right;justify-self:end}
+.quit{border:0;background:rgba(255,255,255,.92);min-height:44px;padding:0 14px;font-weight:700}
+.shout{position:absolute;left:0;right:0;top:4px;text-align:center;font:400 49px/1 var(--display);color:#fff;text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),4px 8px var(--ink),-4px 8px var(--ink);pointer-events:none;opacity:0}
+.shout.on{animation:shout 1.9s both}
+@keyframes shout{0%{opacity:0;transform:scale(.5) rotate(-6deg)}14%{opacity:1;transform:scale(1.12) rotate(-3deg)}24%,80%{opacity:1;transform:rotate(-3deg)}100%{opacity:0;transform:translateY(-14px) rotate(-3deg)}}
+.time{height:14px;background:var(--wash);overflow:hidden;margin-bottom:12px}
+.time i{display:block;height:100%;width:100%;background:#2493e6;transform-origin:left}
+.time.low i{background:#e2332d}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:700}
+blockquote{margin:6px 0 12px;font:700 clamp(19px,5.6vw,24px)/1.25 var(--text);text-wrap:balance}
+blockquote.long{font-size:18px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.slot{border:2px dashed #a9b8ca;padding:6px 10px;font-size:14px;color:var(--soft);min-height:52px}
+.slot b{display:block;color:var(--ink);font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.slot.got{border:2px solid var(--green);background:var(--green-w);color:var(--green)}
+.slot.now{border:2px solid var(--ink);background:#fff3c4;color:var(--ink)}
+.slot.given{border-style:solid;border-color:var(--line);background:var(--wash)}
+.slot.miss{border-style:solid;border-color:var(--line)}
+form{display:flex;gap:8px}
+input{flex:1;height:50px;border:2px solid var(--ink);padding:0 12px;font-size:17px;background:#fff}
+form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
+.under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;min-height:44px;font-size:15px}
+.under button{border:0;background:none;min-height:44px;padding:0 2px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.shake{animation:shake .32s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.gain{margin-bottom:8px;font:400 39px/1 var(--display);color:var(--green);padding-top:4px}
+.gain.zero{color:var(--soft)}
+#answers{grid-template-columns:1fr;gap:6px}
+#answers .slot{min-height:0;display:grid;grid-template-columns:84px 1fr;align-items:baseline}
+.fact{background:var(--ink);color:#fff;padding:12px 14px;margin:2px 0 14px}
+.fact b{display:block;font:400 21px/1.2 var(--display);color:var(--sun);margin-bottom:3px}
+.said{font-weight:700;margin-bottom:10px}
+.big{font:400 clamp(39px,14vw,57px)/1 var(--display);padding-top:6px}
+#tname{margin-bottom:10px}
+.ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0 14px}
+.ladder i{height:10px;background:var(--line)}
+.ladder i.on{background:var(--pink)}
+.recap{list-style:none;margin:10px 0 14px;padding:0}
+.recap li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.recap span{color:var(--soft);font-size:14px}
+.recap b{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .plain{margin:0;border:2px solid var(--line);text-decoration:none}
+#menu .panel{flex:0 1 auto}
+@media(max-height:800px){h1{font-size:clamp(58px,18vw,76px);white-space:nowrap;padding-top:8px}#menu .gap{min-height:84px}#menu .cats,#menu .diff,.go.day{margin-bottom:10px}#menu h2{margin-bottom:4px}#menu .panel{padding:12px 14px 6px}#menu .plain{margin-top:2px}}
+@media(max-height:560px){.chip{padding:4px 10px}.gap{min-height:74px}.panel{padding:12px}.time{margin-bottom:8px;height:10px}blockquote{font-size:18px;margin:3px 0 8px}blockquote.long{font-size:16px}.slot{min-height:46px;padding:4px 9px}.under{margin-top:0}.shout{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.shout.on{animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="app">
+  <section class="screen" id="menu">
+    <h1>Quote Goat</h1>
+    <div class="gap"></div>
+    <div class="panel">
+      <button class="go day" id="daily"></button>
+      <h2 id="lc">Category</h2><div class="cats" id="cats" role="group" aria-labelledby="lc"></div>
+      <h2 id="ld">Difficulty</h2><div class="diff" id="diff" role="group" aria-labelledby="ld"></div>
+      <button class="go" id="play">Take off</button>
+      <button class="plain" id="tour">Preview all six levels</button>
+    </div>
+  </section>
+
+  <section class="screen" id="fly" hidden>
+    <div class="hud">
+      <div class="chip"><span id="feet"></span><b id="miles"></b></div>
+      <button class="quit" id="quit">Quit</button>
+      <div class="chip r"><span id="stage"></span><b id="pts"></b></div>
+    </div>
+    <div class="gap"><div class="shout" id="shout" aria-live="polite"></div></div>
+
+    <div class="panel" id="ask">
+      <div class="time" id="time"><i></i></div>
+      <div class="meta"><span id="count"></span><span id="cat"></span></div>
+      <blockquote id="quote"></blockquote>
+      <div class="slots" id="slots"></div>
+      <form id="form" autocomplete="off">
+        <input id="guess" aria-label="Your guess" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80">
+        <button class="go">Guess</button>
+      </form>
+      <div class="under"><span id="msg" role="status"></span><button id="pass" type="button">Skip</button></div>
+    </div>
+
+    <div class="panel" id="reveal" hidden>
+      <p class="gain" id="gain"></p>
+      <p class="said" id="said"></p>
+      <div class="slots" id="answers"></div>
+      <div class="fact"><b id="factAt"></b><span id="fact"></span></div>
+      <button class="go" id="next">Next quote</button>
+    </div>
+
+    <div class="panel" id="tourbox" hidden>
+      <p class="big" id="tname"></p>
+      <div class="fact"><b id="tAt"></b><span id="tfact"></span></div>
+      <button class="go" id="tnext">Fly higher</button>
+    </div>
+  </section>
+
+  <section class="screen" id="end" hidden>
+    <div class="gap"></div>
+    <div class="panel" style="max-height:74%">
+      <p class="big" id="ename"></p><p id="esum"></p>
+      <div class="ladder" id="ladder"></div>
+      <button class="go" id="again">Fly again</button>
+      <ul class="recap" id="recap"></ul>
+      <div class="two"><button class="plain" id="share">Share result</button><button class="plain" id="home">Change category</button></div>
+    </div>
+  </section>
+</div>
+<script src="quotes.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
