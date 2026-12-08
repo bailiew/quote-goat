@@ -51,6 +51,9 @@ const FACTS = [
   [870, "Polaris Dawn flew about 870 miles high in 2024, the farthest people had been from Earth since Apollo."]
 ];
 
+const BADGE = ["🐝", "🐔", "🐦", "🦅", "✈️", "🚀"];       // who you meet at each level, used when sharing and on the leaderboard
+const SITE = "https://bailiew.github.io/quote-goat/";
+
 // ---- Helpers ----
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("winged." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("winged." + k, JSON.stringify(v)); } catch {} } };
@@ -95,8 +98,8 @@ function matchesEpisode(guess, titles) {
 let cat = store.get("cat", "disney"), diff = store.get("diff", "easy"), G = null, tick = 0;
 if (!CATS[cat]) cat = "disney"; if (!LEVELS[diff]) diff = "easy";
 
-function show(id) { for (const s of ["menu", "fly", "end"]) $(s).hidden = s !== id; place(); }
-function panel(id) { for (const s of ["ask", "reveal", "tourbox"]) $(s).hidden = s !== id; place(); }
+function show(id) { for (const s of ["menu", "fly", "end", "board"]) $(s).hidden = s !== id; place(); }
+function panel(id) { for (const s of ["ask", "reveal"]) $(s).hidden = s !== id; place(); }
 function place() {   // keep the goat centred in whatever space the panels leave
   const gap = [...document.querySelectorAll(".gap")].find(g => g.offsetParent); if (!gap) return;
   const r = gap.getBoundingClientRect(); World.flyerY = r.top + r.height * .6; World.scale = Math.max(.62, Math.min(1.1, r.height / 190));
@@ -194,6 +197,7 @@ function finish(late) {
   const x = G.deck[G.i], gain = x.steps.reduce((t, s, n) => t + (G.got[n] ? s.pts : 0), 0);
   G.pts += gain; G.log.push({ x, gain });
   if (G.day) store.set("daily", { day: G.day, deck: G.deck.map(x => [x.k, x.d, x.q]), log: G.log.map(l => ({ gain: l.gain })) });
+  if (G.day && G.log.length === ROUNDS) { keepDaily(); sendDailies().catch(() => {}); }
   $("gain").textContent = gain ? `+${gain} points` : late === true ? "Time's up" : "No points"; $("gain").classList.toggle("zero", !gain);
   $("said").textContent = `“${x.q}”`;
   $("answers").replaceChildren(...x.steps.map((s, n) => { const el = document.createElement("div"); slot(el, s.label, s.a.split("|")[0] + (!n && x.ref ? ` (${x.ref.replace(/^.* /, "")})` : ""), s.given ? "given" : G.got[n] ? "got" : "miss"); return el; }));
@@ -205,8 +209,8 @@ function fact(p, at, el, used) {
   const top = pool[pool.length - 1][0], f = shuffle(pool.filter(x => x[0] === top))[0]; used.add(f);
   $(at).textContent = `At ${fmtMi(miles(p))}`; $(el).textContent = f[1];
 }
-function hud() { $("pts").textContent = G ? G.pts + " points" : "Preview"; }
-function next() { if (++G.i < ROUNDS) ask(); else end(); }
+function hud() { $("pts").textContent = G ? G.pts + " points" : ""; }
+function next() { if (++G.i < ROUNDS) return ask(); if (!G.day) keepClimb(G.pts); end(); }
 function end() {
   const p = G.pts / 100, s = stageOf(p);
   World.target = p; $("ename").textContent = height(miles(p)) + " high!";
@@ -216,24 +220,21 @@ function end() {
     const li = document.createElement("li"), q = document.createElement("div"), n = document.createElement("b"), a = document.createElement("span");
     q.textContent = `“${x.q}”`; n.textContent = "+" + gain; a.textContent = [x.steps[1], x.steps[0], ...x.steps.slice(2)].filter(Boolean).map(t => t.a.split("|")[0]).join(", "); li.append(q, n, a); return li;
   }));
-  $("again").hidden = !!G.day; $("share").textContent = "Share result"; $("home").textContent = G.day ? "Back to menu" : "Change category";
+  $("again").hidden = !!G.day; $("toboard").hidden = !G.day; $("share").textContent = "Share result"; $("home").textContent = G.day ? "Back to menu" : "Change category";
   show("end"); $("end").querySelector(".panel").scrollTop = 0;
 }
-async function share() {
-  const text = `Quote Goat: I climbed ${height(miles(G.pts / 100))} high with ${G.pts} points in ${G.name}.`;
-  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $("share").textContent = "Copied"; } }
-  catch (e) { if (e.name !== "AbortError") $("share").textContent = "Couldn't share"; }
+async function shareText(text, b) {
+  const was = b.textContent;
+  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } }
+  catch (e) { if (e.name !== "AbortError") b.textContent = "Couldn't share"; }
+  if (b.textContent !== was) setTimeout(() => { b.textContent = was; }, 2000);
 }
-function home() { clearInterval(tick); if (G) G.open = false; G = null; T = -1; World.jump(0); show("menu"); menu(); }
-
-// ---- Level preview ----
-let T = -1; const tourFacts = new Set();
-function tour() {
-  T++; if (T > 5) return home();
-  const p = T === 0 ? 0 : T + .4; World.target = p; if (!T) tourFacts.clear();
-  G = null; hud();
-  fact(p, "tAt", "tfact", tourFacts); $("tnext").textContent = T < 5 ? "Climb higher" : "Back to the ground"; show("fly"); panel("tourbox");
+function shareResult() {
+  const p = G.pts / 100, s = stageOf(p), path = BADGE.map((e, i) => i <= s ? e : "⬜").join("");
+  return `🐐 Quote Goat: ${G.name.replace(/^the /, "")}\n${path}\n⛰️ ${height(miles(p))} high\n⭐ ${G.pts} points\n${SITE}`;
 }
+const share = () => shareText(shareResult(), $("share"));
+function home() { clearInterval(tick); if (G) G.open = false; G = null; World.jump(0); show("menu"); menu(); }
 
 // ---- Wiring ----
 World.onFrame = p => { if ($("fly").hidden) return; const m = miles(p); $("miles").textContent = fmtMi(m); $("feet").textContent = m < 7.5 ? feet(m) : ""; };
@@ -242,7 +243,6 @@ $("diff").onclick = e => { const k = e.target.dataset.k; if (k) { diff = k; stor
 $("form").onsubmit = e => { e.preventDefault(); if (G?.open) check($("guess").value); $("guess").focus({ preventScroll: true }); };
 $("pass").onclick = () => finish();
 $("play").onclick = begin; $("daily").onclick = daily; $("again").onclick = begin; $("next").onclick = next; $("quit").onclick = home; $("home").onclick = home; $("share").onclick = share;
-$("tour").onclick = () => { T = -1; tour(); }; $("tnext").onclick = tour;
 window.visualViewport?.addEventListener("resize", fit); window.visualViewport?.addEventListener("scroll", fit); addEventListener("resize", fit);
 new ResizeObserver(place).observe($("ask")); new ResizeObserver(place).observe($("reveal"));
 menu(); hud(); fit(); World.start(); document.fonts?.ready.then(place);

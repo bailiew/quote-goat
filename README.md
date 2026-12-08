@@ -8,6 +8,8 @@ Play it: https://bailiew.github.io/quote-goat/
 
 - `quotes.js`: the quotes and accepted answers, one per line
 - `game.js`: rules, points, timers, fun facts and the daily level
+- `board.js`: the leaderboard, groups and your own scores
+- `supabase/leaderboard.sql`: the leaderboard database. The blocked words are in its `goat_words` table, not in this repo
 - `world.js`: the pixel-art mountain, goat and sky
 - `index.html`: page and styles
 
