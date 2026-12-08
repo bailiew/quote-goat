@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#67c1ee">
 <title>Quote Goat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +53,8 @@ blockquote.long{font-size:18px}
 .slot.given{border-style:solid;border-color:var(--line);background:var(--wash)}
 .slot.miss{border-style:solid;border-color:var(--line)}
 form{display:flex;gap:8px}
-input{flex:1;height:50px;border:2px solid var(--ink);padding:0 12px;font-size:17px;background:#fff}
+input{flex:1;height:50px;border:2px solid var(--ink);padding:0 12px;font-size:17px;background:#fff;border-radius:0;-webkit-appearance:none;appearance:none}
+input::-webkit-search-cancel-button{display:none}
 form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
 .under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;min-height:44px;font-size:15px}
 .under button{border:0;background:none;min-height:44px;padding:0 2px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -108,24 +109,22 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
 @media(max-height:800px){h1{font-size:clamp(58px,18vw,76px);white-space:nowrap;padding-top:8px}#menu .gap{min-height:84px}#menu .cats,#menu .diff,.go.day{margin-bottom:10px}#menu h2{margin-bottom:4px}#menu .panel{padding:12px 14px}#menu .go{min-height:48px;font-size:25px}#menu .cats button,#menu .diff button{min-height:44px}}
 @media(max-height:590px){#menu h1{font-size:54px}#menu .gap{min-height:62px}#menu .panel{padding:8px 12px}#menu .go{min-height:42px;font-size:23px;border-bottom-width:4px!important}#menu .cats button,#menu .diff button{min-height:38px}#menu .cats,#menu .diff,.go.day{margin-bottom:6px}#menu .cats,#menu .diff{gap:6px}#menu h2{font-size:20px;margin-bottom:2px}#board-open{margin-top:6px}}
 @media(max-height:560px){.chip{padding:4px 10px}.gap{min-height:74px}.panel{padding:12px}.time{margin-bottom:8px;height:10px}blockquote{font-size:18px;margin:3px 0 8px}blockquote.long{font-size:16px}.slot{min-height:46px;padding:4px 9px}.under{margin-top:0}}
-/* a phone keyboard is open: game.js adds .tight when little height is left */
-.tight#app{padding-bottom:6px}
-.tight .gap{flex:0 99999 52px;min-height:0!important}
+/* typing on a phone: the box sits at the top, clear of the keyboard and the bars above it, and covers the goat until the answer */
+.tight .gap{flex:none;height:8px;min-height:0!important}
 .tight .chip{padding:4px 10px}
-.tight #feet,.tight .asking .hud{display:none}
+.tight #feet{display:none}
 .tight .quit{min-height:34px}
-.tight #ask,.tight #board.asking .panel{flex:0 1 auto;padding:8px 12px;overflow:auto}
-.tight .time{height:8px;margin-bottom:6px}
+.tight #ask,.tight #board.asking .panel{padding:10px 12px;max-height:none}
+.tight .time{height:10px;margin-bottom:6px}
 .tight .meta{font-size:13px;line-height:18px}
-.tight blockquote{font-size:19px;margin:3px 0 7px}
-.tight blockquote.long{font-size:16px}
+.tight blockquote{font-size:20px;margin:4px 0 8px}
+.tight blockquote.long{font-size:17px}
 .tight #slots{gap:6px;margin-bottom:8px}
 .tight #slots .slot{min-height:0;padding:3px 8px;font-size:13px;line-height:1.25}
 .tight #slots .slot,.tight #slots .slot b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tight #slots .slot b{font-size:15px}
-.tight #form input,.tight #form .go{height:46px;min-height:46px}
-.tight .under{min-height:34px;margin-top:2px}
-.tight .under button{min-height:34px}
+.tight .under{min-height:36px;margin-top:2px}
+.tight .under button{min-height:36px}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
 </style>
 </head>
@@ -158,7 +157,7 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
       <blockquote id="quote"></blockquote>
       <div class="slots" id="slots"></div>
       <form id="form" autocomplete="off">
-        <input id="guess" aria-label="Your guess" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80">
+        <input id="guess" type="search" aria-label="Your guess" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80">
         <button class="go">Guess</button>
       </form>
       <div class="under"><span id="msg" role="status"></span><button id="pass" type="button">Skip</button></div>
@@ -196,9 +195,9 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
     </div>
   </section>
 </div>
-<script src="quotes.js"></script>
-<script src="world.js"></script>
-<script src="game.js"></script>
-<script src="board.js"></script>
+<script src="quotes.js?v=5"></script>
+<script src="world.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="board.js?v=5"></script>
 </body>
 </html>

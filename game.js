@@ -100,12 +100,23 @@ if (!CATS[cat]) cat = "disney"; if (!LEVELS[diff]) diff = "easy";
 
 function show(id) { for (const s of ["menu", "fly", "end", "board"]) $(s).hidden = s !== id; place(); }
 function panel(id) { for (const s of ["ask", "reveal"]) $(s).hidden = s !== id; place(); }
+// On phones, typing screens always use the same short block at the top of the page, where a keyboard never reaches.
+// Nothing waits for the keyboard to open, so nothing moves when it does.
+const TOUCH = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 1 && innerWidth < 768;
+const CALM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let spot = null;   // where the goat belongs; it glides there
 function place() {   // keep the goat centred in whatever space the panels leave
-  const gap = [...document.querySelectorAll(".gap")].find(g => g.offsetParent); if (!gap) return;
-  const r = gap.getBoundingClientRect(); World.flyerY = r.top - $("sky").getBoundingClientRect().top + $("board").scrollTop + r.height * .6; World.scale = Math.max($("app").classList.contains("tight") ? .5 : .62, Math.min(1.1, r.height / 190));
+  const typing = !$("fly").hidden && !$("ask").hidden || !$("board").hidden && $("board").classList.contains("asking");
+  $("app").classList.toggle("tight", TOUCH && typing);
+  const gap = [...document.querySelectorAll(".gap")].find(g => g.offsetParent), first = !spot; if (!gap) return;
+  const r = gap.getBoundingClientRect();
+  spot = TOUCH && typing ? { y: 190, s: .8 }   // out of sight behind the box, ready to climb when it closes
+    : { y: r.top - $("sky").getBoundingClientRect().top + $("board").scrollTop + r.height * .6, s: Math.max(.62, Math.min(1.1, r.height / 190)) };
+  if (first || CALM) { World.flyerY = spot.y; World.scale = spot.s; }
 }
-// a phone keyboard slides the page up, so the game and the sky follow it
-function fit() { const v = window.visualViewport; if (v) { $("app").classList.toggle("tight", v.height < 500); $("app").style.height = v.height + "px"; $("app").style.transform = $("sky").style.transform = `translateY(${v.offsetTop}px)`; } place(); }
+function glide() { if (!spot) return; World.flyerY += (spot.y - World.flyerY) * .16; World.scale += (spot.s - World.scale) * .16; }
+// if a phone still slides the page, the game and the sky follow it
+function fit() { const v = window.visualViewport; if (v) $("app").style.transform = $("sky").style.transform = v.offsetTop ? `translateY(${v.offsetTop}px)` : ""; place(); }
 
 const today = () => { const d = new Date(), q = new URLSearchParams(location.search).get("day"), m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(q || ""); return m ? Date.UTC(m[1], m[2] - 1, m[3]) / 864e5 : Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };   // ?day=2026-12-25 previews another day
 const dayName = n => new Date(n * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -123,7 +134,7 @@ function menu() {
 }
 function card(k, d, [q, source, who, note, episode, season]) {
   const sketch = note === "sketch", tv = sketch || note === "tv", l = k === "disney" || k === "movies" ? [tv ? "Show" : "Movie", sketch ? "Who said it" : "Character"] : CATS[k].slice(1);
-  const steps = [{ label: l[0], a: source, pts: POINTS.source, ask: `Name the ${l[0].toLowerCase()}` }];
+  const steps = [{ label: l[0], a: source, pts: POINTS.source, ask: `Which ${l[0].toLowerCase()}?` }];
   if (who) steps.push({ label: l[1], a: who, pts: POINTS.who, ask: "Who said it?" });
   if (episode) { const e = sketch ? "Sketch" : "Episode"; steps.push({ label: e, a: episode, pts: POINTS.episode, ask: `Which ${e.toLowerCase()}?`, hint: season ? `${e} (S${season})` : e, ep: true }); }
   return { k, d, q, steps, ref: tv ? "" : note || "" };
@@ -238,7 +249,7 @@ const share = () => shareText(shareResult(), $("share"));
 function home() { clearInterval(tick); if (G) G.open = false; G = null; World.jump(0); show("menu"); menu(); }
 
 // ---- Wiring ----
-World.onFrame = p => { if ($("fly").hidden) return; const m = miles(p); $("miles").textContent = fmtMi(m); $("feet").textContent = m < 7.5 ? feet(m) : ""; };
+World.onFrame = p => { glide(); if ($("fly").hidden) return; const m = miles(p); $("miles").textContent = fmtMi(m); $("feet").textContent = m < 7.5 ? feet(m) : ""; };
 $("cats").onclick = e => { const k = e.target.dataset.k; if (k) { cat = k; store.set("cat", k); menu(); $("cats").querySelector(`[data-k=${k}]`).focus(); } };
 $("diff").onclick = e => { const k = e.target.dataset.k; if (k) { diff = k; store.set("diff", k); menu(); $("diff").querySelector(`[data-k=${k}]`).focus(); } };
 $("form").onsubmit = e => { e.preventDefault(); if (G?.open) check($("guess").value); $("guess").focus({ preventScroll: true }); };

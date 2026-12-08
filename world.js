@@ -379,7 +379,8 @@ const World = (() => {
   }
 
   function size() {
-    W = innerWidth; H = innerHeight; U = clamp(H, 560, 900) * .95;
+    const same = W === innerWidth && matchMedia("(pointer:coarse)").matches; W = innerWidth; H = same ? Math.max(H, innerHeight) : innerHeight;   // a phone's bars come and go; keep the scenery still
+    U = clamp(H, 560, 900) * .95;
     cv.width = Math.ceil(W / PX); cv.height = Math.ceil(H / PX); cv.style.width = cv.width * PX + "px"; cv.style.height = cv.height * PX + "px"; c.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
   }
   w.draw = () => {

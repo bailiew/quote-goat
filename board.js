@@ -80,7 +80,7 @@ const FORMS = {
 function openForm(k) { B.form = k; note(""); $("board").scrollTop = 0; drawBoard(); $("bbody").querySelector("input")?.focus({ preventScroll: true }); }
 function closeForm() { B.form = B.invite = ""; document.activeElement?.blur(); note(""); drawBoard(); }
 const opener = k => el("button", { className: "go", textContent: FORMS[k].title, onclick: () => openForm(k) });
-function box(label, max, value) { const i = el("input", { maxLength: max, placeholder: label, value, autocomplete: "off", spellcheck: false, enterKeyHint: "go" }); i.setAttribute("aria-label", label); return i; }
+function box(label, max, value) { const i = el("input", { type: "search", maxLength: max, placeholder: label, value, autocomplete: "off", spellcheck: false, enterKeyHint: "go" }); i.setAttribute("aria-label", label); return i; }
 function askFor(k) {
   const F = FORMS[k], who = k === "name" || !B.name ? box("Your name", 16, B.name) : null, what = F.go ? box(F.label, F.max, k === "join" ? B.invite : "") : null;
   const f = el("form", { className: "asked", autocomplete: "off" }, ...[who, what].filter(Boolean),
