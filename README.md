@@ -1,6 +1,6 @@
 # Quote Goat
 
-A mobile-friendly quote game. Name where a quote is from and who said it, and fly higher with every point: bee, chicken, songbird, hawk, airplane, rocket.
+A mobile-friendly quote game. Name where a quote is from and who said it, and your mountain goat hops one ledge higher for every 20 points, from the grass to space. You pass a bee, chicken, songbird, hawk, airplane and rocket on the way up.
 
 Play it: https://bailiew.github.io/quote-goat/
 
@@ -8,7 +8,7 @@ Play it: https://bailiew.github.io/quote-goat/
 
 - `quotes.js`: the quotes and accepted answers, one per line
 - `game.js`: rules, points, timers, fun facts and the daily level
-- `world.js`: the pixel-art sky
+- `world.js`: the pixel-art mountain, goat and sky
 - `index.html`: page and styles
 
 There is no build step. To run it locally: `python3 -m http.server`, then open http://localhost:8000.

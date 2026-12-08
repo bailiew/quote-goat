@@ -1,6 +1,7 @@
 // Quote bank. Each row: [quote, source, who, note?]
 // "A|b|c" = display name A, with b and c also accepted. A "tv" note marks a TV show, followed by the episode and its season.
 // TV lines said in many episodes have no episode, so the game skips that step.
+// A "sketch" note marks a sketch show, followed by the sketch title if known. An empty who skips that question.
 // Quotes never contain character names. "_____" marks a name taken out of the middle.
 // Scripture notes are the verse reference (King James Version).
 // Movies: G / PG / PG-13 / pre-ratings classics only. No R-rated films.
@@ -24,8 +25,6 @@ disney: {
   ["The cold never bothered me anyway.", "Frozen", "Elsa|queen elsa"]
  ],
  medium: [
-  ["Your timing is impeccable. And by 'impeccable,' I mean completely peccable!", "Phineas and Ferb", "Dr. Doofenshmirtz|doofenshmirtz|doof|heinz doofenshmirtz|dr doof|doctor doofenshmirtz", "tv", "Candace Loses Her Head", 1],
-  ["Just once, I wish the bad guy's lair didn't have to blow up.", "Kim Possible", "Kim Possible|kim", "tv", "Downhill", 1],
   ["Remember who you are.", "The Lion King", "Mufasa"],
   ["No capes!", "The Incredibles|incredibles", "Edna Mode|edna|e"],
   ["I was hiding under your porch because I love you.", "Up", "Dug|dug the dog"],
@@ -37,42 +36,44 @@ disney: {
   ["Crying helps me slow down and obsess over the weight of life's problems.", "Inside Out", "Sadness"],
   ["It's called a hustle, sweetheart.", "Zootopia", "Judy Hopps|judy|hopps|nick wilde|nick"],
   ["Always let your conscience be your guide.", "Pinocchio", "The Blue Fairy|blue fairy|fairy|jiminy cricket|jiminy"],
-  ["Don't stop to tell her the plan!", "Kim Possible", "Shego", "tv", "Crush", 1],
-  ["Taco meets nacho. I call it: 'The Naco.'", "Kim Possible", "Ron Stoppable|ron", "tv", "Bueno Nacho", 1]
+  ["Why is the rum gone?", "Pirates of the Caribbean: The Curse of the Black Pearl|pirates of the caribbean|curse of the black pearl|pirates", "Jack Sparrow|captain jack sparrow|jack|sparrow"],
+  ["What's the sitch?", "Kim Possible", "Kim Possible|kim", "tv"],
+  ["If you can't say somethin' nice, don't say nothin' at all.", "Bambi", "Thumper"],
+  ["Hey, where's _____?", "Phineas and Ferb", "Phineas Flynn|phineas", "tv"]
  ],
  hard: [
-  ["No rules? Well, if those are the rules.", "Phineas and Ferb", "Isabella Garcia-Shapiro|isabella|isabella garcia shapiro", "tv", "Greece Lightning", 1],
   ["The flower that blooms in adversity is the most rare and beautiful of all.", "Mulan", "The Emperor|emperor of china|emperor"],
   ["I'm surrounded by idiots.", "The Lion King", "Scar"],
   ["Even miracles take a little time.", "Cinderella", "The Fairy Godmother|fairy godmother|godmother"],
   ["Not everyone can become a great artist, but a great artist can come from anywhere.", "Ratatouille", "Anton Ego|ego|the critic"],
   ["In every job that must be done, there is an element of fun.", "Mary Poppins", "Mary Poppins|mary"],
   ["Oh yes, the past can hurt. But the way I see it, you can either run from it, or learn from it.", "The Lion King", "Rafiki"],
-  ["I don't trust anyone whose hair is bigger than their head.", "Gravity Falls", "Dipper Pines|dipper|mason pines", "tv", "The Hand That Rocks the Mabel", 1],
-  ["I can't. I have a hot duck in the oven.", "The Suite Life of Zack & Cody|suite life|the suite life|zack and cody|suite life of zack and cody", "Cody Martin|cody", "tv", "Heck's Kitchen", 2],
-  ["I'd rather lick the inside of a city bus.", "The Suite Life of Zack & Cody|suite life|the suite life|zack and cody|suite life of zack and cody", "Mr. Moseby|moseby|marion moseby", "tv", "French 101", 2],
-  ["Don't you know any lullabies that don't involve decapitating poultry?", "The Suite Life of Zack & Cody|suite life|the suite life|zack and cody|suite life of zack and cody", "Zack Martin|zack", "tv", "Day Care", 2],
-  ["There you go again, knowing stuff people don't care about.", "Wizards of Waverly Place|wizards|waverly place", "Alex Russo|alex", "tv", "First Kiss", 1],
-  ["I'm no has-been, they're the has-beens. I am an am-now!", "DuckTales", "Scrooge McDuck|scrooge|uncle scrooge", "tv", "Woo-oo!|woo oo|woo hoo", 1],
-  ["Ladies do not start fights, but they can finish them.", "The Aristocats|aristocats", "Marie"],
-  ["I don't want to survive! I want to live!", "WALL-E|wall e|walle", "Captain McCrea|the captain|captain|mccrea"]
+  ["Taco meets nacho. I call it: 'The Naco.'", "Kim Possible", "Ron Stoppable|ron", "tv", "Bueno Nacho", 1],
+  ["If I had a nickel for every time I was doomed by a puppet, I'd have two nickels.", "Phineas and Ferb: Across the 2nd Dimension|phineas and ferb|across the 2nd dimension|across the second dimension|phineas and ferb the movie|phineas and ferb movie|phineas and ferb the movie across the 2nd dimension", "Dr. Doofenshmirtz|doofenshmirtz|doof|heinz doofenshmirtz|dr doof"],
+  ["Wrong lever!", "The Emperor's New Groove|emperors new groove", "Yzma"],
+  ["Frying pans! Who knew, right?", "Tangled", "Flynn Rider|flynn|eugene|eugene fitzherbert|rider"],
+  ["Ya nasty!", "That's So Raven|raven", "Raven Baxter|raven", "tv"],
+  ["Yay me!", "The Suite Life of Zack & Cody|suite life|the suite life|suite life of zack and cody|the suite life of zack and cody|zack and cody", "London Tipton|london", "tv"],
+  ["When everyone's super, no one will be.", "The Incredibles|incredibles", "Syndrome|buddy pine|buddy"],
+  ["You are a sad, strange little man. And you have my pity.", "Toy Story", "Buzz Lightyear|buzz"],
+  ["What do you want me to do, dress in drag and do the hula?", "The Lion King", "Timon"]
  ],
  brutal: [
-  ["I ate a man alive tonight.", "Gravity Falls", "Soos Ramirez|soos|jesus ramirez", "tv", "Summerween", 1],
-  ["Kids, I can't find the remote and I refuse to stand up.", "Gravity Falls", "Grunkle Stan|stan|stan pines|stanley pines|stanford pines", "tv", "The Inconveniencing", 1],
-  ["Remember: candy is dandy, but fruit helps you poop.", "Kim Possible", "Dr. Possible|james possible|kims dad|mr possible|dr james possible|doctor possible", "tv", "The Twin Factor", 1],
-  ["But family is the greatest adventure of all!", "DuckTales", "Huey|huey duck", "tv", "The Last Adventure!", 3],
   ["I'm a damsel, I'm in distress, I can handle this. Have a nice day.", "Hercules", "Megara|meg"],
   ["You may have noticed that I'm not all there myself.", "Alice in Wonderland", "The Cheshire Cat|cheshire cat|cheshire"],
-  ["Behold, the Melt-inator 6-5000!", "Phineas and Ferb", "Dr. Doofenshmirtz|doofenshmirtz|doof|heinz doofenshmirtz|dr doof|doctor doofenshmirtz", "tv", "S'Winter", 1],
-  ["I can't believe I might have to wear plaid!", "The Suite Life of Zack & Cody|suite life|the suite life|zack and cody|suite life of zack and cody", "London Tipton|london", "tv", "Hotel Hangout", 1],
-  ["I sunk a helicopter in a wave pool once. Same thing?", "DuckTales", "Launchpad McQuack|launchpad", "tv", "Woo-oo!|woo oo|woo hoo", 1],
-  ["That's right. It has dollar-mental value.", "The Suite Life of Zack & Cody|suite life|the suite life|zack and cody|suite life of zack and cody", "London Tipton|london", "tv", "Free Tippy", 2],
-  ["I love tether ball! It's the only ball you can never lose!", "Wizards of Waverly Place|wizards|waverly place", "Max Russo|max", "tv", "Saving WizTech, Part 2|saving wiz tech|saving wiztech", 2],
-  ["Every now and again, even a blind pig snorts up a truffle.", "Hannah Montana", "Robby Ray Stewart|robby|robby ray|robby stewart|mileys dad|billy ray", "tv", "Miley Get Your Gum", 1],
-  ["It's curry. It's not inherently evil.", "Phineas and Ferb", "Baljeet Tjinder|baljeet", "tv", "Day of the Living Gelatin", 2],
-  ["Excuse me, I have to go make a scene.", "Kim Possible", "Dr. Drakken|drakken|doctor drakken|drew lipsky", "tv", "Bueno Nacho", 1],
-  ["There's a carpetbagger in the turnip cellar.", "Gravity Falls", "Dipper Pines|dipper|mason pines", "tv", "Irrational Treasure", 1]
+  ["Ladies do not start fights, but they can finish them.", "The Aristocats|aristocats", "Marie"],
+  ["I don't want to survive! I want to live!", "WALL-E|wall e|walle", "Captain McCrea|the captain|captain|mccrea"],
+  ["Reality is an illusion, the universe is a hologram, buy gold. Bye!", "Gravity Falls", "Bill Cipher|bill|cipher", "tv", "Dreamscaperers|dreamscapers", 1],
+  ["You mean the PRNDL?", "The Suite Life of Zack & Cody|suite life|the suite life|suite life of zack and cody|the suite life of zack and cody|zack and cody", "London Tipton|london", "tv", "Cody Goes to Camp", 1],
+  ["Sweet niblets!", "Hannah Montana", "Miley Stewart|miley|hannah montana|hannah|robby ray|robby|robby ray stewart|robby stewart|jackson|jackson stewart", "tv"],
+  ["The second star to the right and straight on till morning.", "Peter Pan", "Peter Pan|peter"],
+  ["A true hero isn't measured by the size of his strength, but by the strength of his heart.", "Hercules", "Zeus"],
+  ["Sometimes the right path is not the easiest one.", "Pocahontas", "Grandmother Willow|willow|the tree|grandma willow"],
+  ["What makes a monster and what makes a man?", "The Hunchback of Notre Dame|hunchback|hunchback of notre dame", "Clopin|clopin trouillefou"],
+  ["The code is more what you'd call 'guidelines' than actual rules.", "Pirates of the Caribbean: The Curse of the Black Pearl|pirates of the caribbean|curse of the black pearl|pirates", "Barbossa|captain barbossa|hector barbossa"],
+  ["You were my new dream.", "Tangled", "Flynn Rider|flynn|eugene|eugene fitzherbert|rider"],
+  ["Don't underestimate the importance of body language!", "The Little Mermaid|little mermaid", "Ursula|the sea witch|sea witch"],
+  ["Tougher than the toughies and smarter than the smarties.", "DuckTales|duck tales", "Scrooge McDuck|scrooge|uncle scrooge|louie", "tv"]
  ]
 },
 history: {
@@ -118,10 +119,10 @@ history: {
   ["A republic, if you can keep it.", "Constitutional Convention|the constitutional convention|constitution", "Benjamin Franklin|franklin|ben franklin"],
   ["Remember the ladies.", "Letter to John Adams|letter to john|letter to her husband|letter", "Abigail Adams|abigail"],
   ["I think, therefore I am.", "Discourse on the Method|discourse on method|principles of philosophy|meditations", "René Descartes|descartes|rene descartes"],
-  ["If I have seen further it is by standing on the shoulders of giants.", "Letter to Robert Hooke|letter to hooke|letter", "Isaac Newton|newton"],
   ["Nuts!", "Battle of the Bulge|bastogne|the bulge|siege of bastogne", "Anthony McAuliffe|mcauliffe|general mcauliffe"],
   ["I believe it is peace for our time.", "Munich Agreement|munich|munich conference", "Neville Chamberlain|chamberlain"],
-  ["Never in the field of human conflict was so much owed by so many to so few.", "Battle of Britain speech|battle of britain|the few|house of commons", "Winston Churchill|churchill"]
+  ["Never in the field of human conflict was so much owed by so many to so few.", "Battle of Britain speech|battle of britain|the few|house of commons", "Winston Churchill|churchill"],
+  ["Mr. Watson, come here. I want to see you.", "First telephone call|first phone call|telephone|phone call|the telephone|inventing the telephone|invention of the telephone", "Alexander Graham Bell|bell|graham bell|alexander bell"]
  ],
  brutal: [
   ["I know I have the body but of a weak and feeble woman; but I have the heart and stomach of a king.", "Speech to the Troops at Tilbury|tilbury|tilbury speech|spanish armada", "Elizabeth I|queen elizabeth|queen elizabeth i|elizabeth|elizabeth the first|queen elizabeth the first"],
@@ -129,15 +130,15 @@ history: {
   ["Have you no sense of decency, sir, at long last?", "Army–McCarthy hearings|army mccarthy hearings|mccarthy hearings|mccarthy trials|army mccarthy", "Joseph Welch|welch|joseph n welch"],
   ["Old soldiers never die; they just fade away.", "Farewell address to Congress|farewell address|farewell speech|farewell|address to congress", "Douglas MacArthur|macarthur|general macarthur"],
   ["We must guard against the acquisition of unwarranted influence, whether sought or unsought, by the military-industrial complex.", "Eisenhower's Farewell Address|farewell address|farewell speech|farewell", "Dwight D. Eisenhower|eisenhower|ike|dwight eisenhower"],
-  ["Failure is impossible.", "Her 86th birthday speech|86th birthday|birthday speech|birthday|last speech|final speech|last public speech", "Susan B. Anthony|susan anthony|anthony"],
   ["You shall not crucify mankind upon a cross of gold.", "1896 Democratic National Convention|cross of gold|cross of gold speech|democratic national convention|democratic convention", "William Jennings Bryan|bryan"],
   ["England expects that every man will do his duty.", "Battle of Trafalgar|trafalgar", "Horatio Nelson|nelson|admiral nelson|lord nelson"],
   ["The lamps are going out all over Europe; we shall not see them lit again in our life-time.", "Eve of World War I|world war 1|world war i|wwi|ww1|start of world war 1|outbreak of world war i", "Edward Grey|grey|sir edward grey"],
-  ["If there is no struggle there is no progress.", "West India Emancipation speech|west india emancipation|west indies emancipation|emancipation speech", "Frederick Douglass|douglass"],
   ["Here I stand, I can do no other.", "Diet of Worms|worms", "Martin Luther|luther"],
   ["We have met the enemy and they are ours.", "Battle of Lake Erie|lake erie|war of 1812", "Oliver Hazard Perry|perry|commodore perry"],
-  ["Power tends to corrupt and absolute power corrupts absolutely.", "Letter to Mandell Creighton|letter to bishop creighton|letter to creighton|letter", "Lord Acton|acton|john dalberg acton"],
-  ["Carthage must be destroyed.", "Speeches to the Roman Senate|roman senate|the senate|senate|punic wars|third punic war", "Cato the Elder|cato"]
+  ["Carthage must be destroyed.", "Speeches to the Roman Senate|roman senate|the senate|senate|punic wars|third punic war", "Cato the Elder|cato"],
+  ["What hath God wrought", "First telegraph message|telegraph|first telegraph|first telegram|the telegraph|telegram|first morse code message|morse code", "Samuel Morse|morse|samuel f b morse"],
+  ["Damn the torpedoes! Full speed ahead!", "Battle of Mobile Bay|mobile bay|civil war|the civil war", "David Farragut|farragut|admiral farragut|david glasgow farragut"],
+  ["What, to the American slave, is your 4th of July?", "Fourth of July speech|4th of july speech|what to the slave is the fourth of july|what to the slave is the 4th of july|fourth of july|4th of july|independence day speech", "Frederick Douglass|douglass"]
  ]
 },
 scripture: {
@@ -152,10 +153,10 @@ scripture: {
   ["Blessed are the peacemakers: for they shall be called the children of God.", "Matthew|gospel of matthew|sermon on the mount", "Jesus|jesus christ|christ|the savior", "Matthew 5:9"],
   ["I am the light of the world.", "John|gospel of john", "Jesus|jesus christ|christ|the savior", "John 8:12"],
   ["He that is without sin among you, let him first cast a stone at her.", "John|gospel of john", "Jesus|jesus christ|christ|the savior", "John 8:7"],
-  ["The serpent beguiled me, and I did eat.", "Genesis", "Eve", "Genesis 3:13"],
   ["I AM THAT I AM.", "Exodus", "God|the lord|lord|jehovah|heavenly father", "Exodus 3:14"],
   ["Ask, and it shall be given you; seek, and ye shall find.", "Matthew|gospel of matthew|sermon on the mount|luke", "Jesus|jesus christ|christ|the savior", "Matthew 7:7"],
-  ["Thou shalt love thy neighbour as thyself.", "Matthew|gospel of matthew|mark|leviticus", "Jesus|jesus christ|christ|the savior|god", "Matthew 22:39"]
+  ["Thou shalt love thy neighbour as thyself.", "Matthew|gospel of matthew|mark|leviticus", "Jesus|jesus christ|christ|the savior|god", "Matthew 22:39"],
+  ["For God so loved the world, that he gave his only begotten Son.", "John|gospel of john", "Jesus|jesus christ|christ|the savior|john", "John 3:16"]
  ],
  medium: [
   ["Whither thou goest, I will go; and where thou lodgest, I will lodge.", "Ruth|book of ruth", "Ruth", "Ruth 1:16"],
@@ -165,13 +166,13 @@ scripture: {
   ["Here am I; send me.", "Isaiah|book of isaiah", "Isaiah", "Isaiah 6:8"],
   ["I am innocent of the blood of this just person: see ye to it.", "Matthew|gospel of matthew", "Pontius Pilate|pilate", "Matthew 27:24"],
   ["Behold the Lamb of God, which taketh away the sin of the world.", "John|gospel of john", "John the Baptist|john", "John 1:29"],
-  ["Lord, save me.", "Matthew|gospel of matthew", "Peter|simon peter|apostle peter", "Matthew 14:30"],
   ["And now abideth faith, hope, charity, these three; but the greatest of these is charity.", "1 Corinthians|first corinthians|i corinthians", "Paul|apostle paul|saul", "1 Corinthians 13:13"],
   ["For I am not ashamed of the gospel of Christ.", "Romans", "Paul|apostle paul|saul", "Romans 1:16"],
   ["If I perish, I perish.", "Esther|book of esther", "Esther|queen esther", "Esther 4:16"],
   ["What will ye give me, and I will deliver him unto you?", "Matthew|gospel of matthew", "Judas Iscariot|judas", "Matthew 26:15"],
   ["The LORD that delivered me out of the paw of the lion, and out of the paw of the bear, he will deliver me.", "1 Samuel|first samuel|i samuel", "David|king david", "1 Samuel 17:37"],
-  ["Why are ye fearful, O ye of little faith?", "Matthew|gospel of matthew", "Jesus|jesus christ|christ|the savior", "Matthew 8:26"]
+  ["Why are ye fearful, O ye of little faith?", "Matthew|gospel of matthew", "Jesus|jesus christ|christ|the savior", "Matthew 8:26"],
+  ["The serpent beguiled me, and I did eat.", "Genesis", "Eve", "Genesis 3:13"]
  ],
  hard: [
   ["What is truth?", "John|gospel of john", "Pontius Pilate|pilate", "John 18:38"],
@@ -195,15 +196,15 @@ scripture: {
   ["Can there any good thing come out of Nazareth?", "John|gospel of john", "Nathanael|nathaniel|bartholomew", "John 1:46"],
   ["Almost thou persuadest me to be a Christian.", "Acts|acts of the apostles", "King Agrippa|agrippa|herod agrippa", "Acts 26:28"],
   ["Thou art the man.", "2 Samuel|second samuel|ii samuel", "Nathan|nathan the prophet|prophet nathan", "2 Samuel 12:7"],
-  ["Much learning doth make thee mad.", "Acts|acts of the apostles", "Festus|porcius festus", "Acts 26:24"],
   ["Can two walk together, except they be agreed?", "Amos|book of amos", "Amos|god|the lord", "Amos 3:3"],
-  ["Are not Abana and Pharpar, rivers of Damascus, better than all the waters of Israel?", "2 Kings|second kings|ii kings", "Naaman", "2 Kings 5:12"],
   ["Thou art weighed in the balances, and art found wanting.", "Daniel|book of daniel", "Daniel", "Daniel 5:27"],
-  ["The harvest is past, the summer is ended, and we are not saved.", "Jeremiah|book of jeremiah", "Jeremiah", "Jeremiah 8:20"],
   ["Lord, now lettest thou thy servant depart in peace.", "Luke|gospel of luke", "Simeon", "Luke 2:29"],
   ["How canst thou say, I love thee, when thine heart is not with me?", "Judges|book of judges", "Delilah", "Judges 16:15"],
   ["Sirs, what must I do to be saved?", "Acts|acts of the apostles", "The Philippian jailer|jailer|jailor|the jailor|prison keeper|keeper of the prison|prison guard|philippian jailor", "Acts 16:30"],
-  ["See, here is water; what doth hinder me to be baptized?", "Acts|acts of the apostles", "The Ethiopian eunuch|ethiopian eunuch|eunuch|the ethiopian|ethiopian", "Acts 8:36"]
+  ["See, here is water; what doth hinder me to be baptized?", "Acts|acts of the apostles", "The Ethiopian eunuch|ethiopian eunuch|eunuch|the ethiopian|ethiopian", "Acts 8:36"],
+  ["Give therefore thy servant an understanding heart to judge thy people.", "1 Kings|first kings|i kings", "Solomon|king solomon", "1 Kings 3:9"],
+  ["My God hath sent his angel, and hath shut the lions' mouths.", "Daniel|book of daniel", "Daniel", "Daniel 6:22"],
+  ["Before I formed thee in the belly I knew thee.", "Jeremiah|book of jeremiah", "God|the lord|lord|heavenly father|jehovah", "Jeremiah 1:5"]
  ]
 },
 movies: {
@@ -222,7 +223,9 @@ movies: {
   ["I'll get you, my pretty, and your little dog, too!", "The Wizard of Oz|wizard of oz", "The Wicked Witch of the West|wicked witch|wicked witch of the west|the witch|witch"],
   ["I volunteer as tribute!", "The Hunger Games|hunger games", "Katniss Everdeen|katniss"],
   ["You're my only hope.", "Star Wars: A New Hope|star wars|a new hope|new hope|star wars episode 4|star wars episode iv|star wars 4", "Princess Leia|leia|leia organa"],
-  ["Keep the change, ya filthy animal.", "Home Alone", "Johnny|gangster|the gangster|gangster johnny|kevin|kevin mccallister"]
+  ["Keep the change, ya filthy animal.", "Home Alone", "Johnny|gangster|the gangster|gangster johnny|kevin|kevin mccallister"],
+  ["Identity theft is not a joke!", "The Office|office|the office us", "Dwight Schrute|dwight", "tv", "Product Recall", 3],
+  ["Bears. Beets. Battlestar Galactica.", "The Office|office|the office us", "Jim Halpert|jim", "tv", "Product Recall", 3]
  ],
  medium: [
   ["You're gonna need a bigger boat.", "Jaws", "Chief Brody|brody|martin brody"],
@@ -239,7 +242,12 @@ movies: {
   ["Never tell me the odds!", "The Empire Strikes Back|star wars|empire strikes back|star wars episode 5|star wars episode v|star wars the empire strikes back|star wars 5", "Han Solo|han"],
   ["I feel the need, the need for speed!", "Top Gun", "Maverick|goose|pete mitchell"],
   ["He slimed me.", "Ghostbusters", "Peter Venkman|venkman|dr venkman|peter"],
-  ["Have fun storming the castle!", "The Princess Bride|princess bride", "Miracle Max|max|valerie"]
+  ["Have fun storming the castle!", "The Princess Bride|princess bride", "Miracle Max|max|valerie"],
+  ["Carpe diem.", "Dead Poets Society|dead poets", "John Keating|keating|mr keating|robin williams"],
+  ["Well, well, well. How the turntables...", "The Office|office|the office us", "Michael Scott|michael", "tv", "Broke", 5],
+  ["I want people to be afraid of how much they love me.", "The Office|office|the office us", "Michael Scott|michael", "tv", "The Fight", 2],
+  ["Girls only want boyfriends who have great skills!", "Napoleon Dynamite", "Napoleon Dynamite|napoleon"],
+  ["Ollo.", "Megamind", "Megamind"]
  ],
  hard: [
   ["There's no crying in baseball!", "A League of Their Own|league of their own", "Jimmy Dugan|dugan|coach dugan|jimmy"],
@@ -256,7 +264,15 @@ movies: {
   ["You're killing me, _____!", "The Sandlot|sandlot", "Ham Porter|ham|hamilton porter"],
   ["We are the music makers, and we are the dreamers of dreams.", "Willy Wonka & the Chocolate Factory|willy wonka|willy wonka and the chocolate factory", "Willy Wonka|wonka"],
   ["So you're telling me there's a chance.", "Dumb and Dumber", "Lloyd Christmas|lloyd"],
-  ["I'm sorry, _____. I'm afraid I can't do that.", "2001: A Space Odyssey|2001|2001 a space odyssey", "HAL 9000|hal"]
+  ["I'm sorry, _____. I'm afraid I can't do that.", "2001: A Space Odyssey|2001|2001 a space odyssey", "HAL 9000|hal"],
+  ["I hate all the orphans in the whole world!", "Nacho Libre", "Esqueleto|skeleton|the skeleton|steven"],
+  ["Sublime!", "Barbie|barbie movie|the barbie movie", "Ken|ryan gosling"],
+  ["Warming up? The SUN is warming up!", "Megamind", "Megamind"],
+  ["Oh, no. Not you, _____. I was just yelling at my mother's urn.", "Megamind", "Megamind"],
+  ["I think you're like this.” “A rock?", "Barbie as the Princess and the Pauper|princess and the pauper|barbie princess and the pauper|barbie the princess and the pauper", "Princess Anneliese|anneliese|annaliese|princess annaliese|analise|julian"],
+  ["I look like a disco ball. A hot disco ball, obvi, but still.", "Barbie: Life in the Dreamhouse|life in the dreamhouse|barbie life in the dreamhouse|barbie dreamhouse", "Raquelle|raquel", "tv"],
+  ["Shove in that red meat. Shove it in.", "Studio C", "Jason Gray|jason", "sketch", "Worst Trainer Ever|worst personal trainer ever"],
+  ["A-pple. But there's an 'a' in it.", "Studio C", "Mallory Everton|mallory", "sketch", "Worst Kindergarten Teacher Ever|worst teacher ever"]
  ],
  brutal: [
   ["All right, Mr. _____, I'm ready for my close-up.", "Sunset Boulevard|sunset blvd", "Norma Desmond|norma"],
@@ -273,73 +289,72 @@ movies: {
   ["I coulda been a contender.", "On the Waterfront", "Terry Malloy|terry|malloy"],
   ["When the legend becomes fact, print the legend.", "The Man Who Shot Liberty Valance|liberty valance", "Maxwell Scott|scott|newspaper editor|the editor|reporter"],
   ["Of all the gin joints in all the towns in all the world, she walks into mine.", "Casablanca", "Rick Blaine|rick"],
-  ["I want to be alone.", "Grand Hotel", "Grusinskaya|the ballerina|the dancer|ballerina"]
+  ["I want to be alone.", "Grand Hotel", "Grusinskaya|the ballerina|the dancer|ballerina"],
+  ["At least you're not an indentured servant.", "Barbie as the Princess and the Pauper|princess and the pauper|barbie princess and the pauper|barbie the princess and the pauper", "Princess Anneliese|anneliese|annaliese|princess annaliese|analise|erika|erica"],
+  ["Kevin!", "Barbie: A Fairy Secret|a fairy secret|barbie a fairy secret|fairy secret", "Princess Graciella|graciella"],
+  ["Lefting! Leftaroo!", "Barbie Fairytopia: Mermaidia|mermaidia|barbie mermaidia|barbie fairytopia mermaidia|fairytopia mermaidia", "Fungi"],
+  ["It's me! It's me! It's me!” “It's probably not me.", "Barbie: Life in the Dreamhouse|life in the dreamhouse|barbie life in the dreamhouse|barbie dreamhouse", "Raquelle|raquel", "tv"],
+  ["Goodbye, lizards.", "Freelancers", "Steven|stephen", "tv"],
+  ["Take your weapon, strike me down!", "Studio C|return of the jedi|star wars|star wars return of the jedi", "Darth Sidious|james|james perry|palpatine|emperor palpatine|the emperor|sidious", "sketch"],
+  ["It will make the women scream. And the little bambinos are gonna freak out.", "Studio C", "Leonardo da Vinci|da vinci|davinci|leonardo|matt meese|matt", "sketch"],
+  ["Wait, is that different for white people?", "Studio C", "Matt Meese|matt", "sketch"],
+  ["No locks can hold me.", "Studio C", "Kyle|matt meese|matt", "sketch"],
+  ["It's me or Christmas, _____.", "Saturday Night Live|snl", "The mean businessman|businessman|business man|mean business man|mean businessman|the businessman|the boyfriend|boyfriend", "sketch", "Hallmark Movies|hallmark|hallmark christmas movies|hallmark movie"],
  ]
 },
 psych: {
  easy: [
   ["I've heard it both ways.", "Psych", "Shawn Spencer|shawn|sean", "tv"],
+  ["You know that's right.", "Psych", "Burton Guster|gus|guster|burton", "tv"],
   ["Heard about Pluto? That's messed up, right?", "Psych", "Burton Guster|gus|guster|burton", "tv", "From the Earth to Starbucks", 1],
   ["Don't be exactly half of an eleven-pound Black Forest ham!", "Psych", "Shawn Spencer|shawn|sean", "tv", "Six Feet Under the Sea", 3],
   ["That depends. Are you a fan of delicious flavor?", "Psych", "Shawn Spencer|shawn|sean", "tv", "Psy vs. Psy", 2],
   ["Well, you don't have the Super Smeller!", "Psych", "Burton Guster|gus|guster|burton", "tv", "Spellingg Bee|spelling bee", 1],
-  ["If I see you anywhere near this case, I'll throw every book I can find at you.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Speak Now or Forever Hold Your Piece", 1],
-  ["I don't lose things. I place things in locations which later elude me.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Shawn Has the Yips|the yips", 4],
-  ["Doodles are the windows to the soul.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Sixty-Five Million Years Off|65 million years off", 2],
-  ["Clouds don't kill people. People kill people.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Cloudy... With a Chance of Murder", 1],
-  ["My dad is a lying liar from Liarsburg!", "Psych", "Shawn Spencer|shawn|sean", "tv", "Dis-Lodged", 2],
-  ["I solve a case every week. And usually one around Christmas.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Bollywood Homicide", 4],
-  ["That owl is made entirely out of cinnamon!", "Psych", "Burton Guster|gus|guster|burton", "tv", "Dual Spires", 5],
+  ["C'mon, son!", "Psych", "Shawn Spencer|shawn|sean|Burton Guster|gus|guster|burton", "tv"],
   ["I got the information because I am psychic.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Pilot", 1],
-  ["What part of 'stay put' is confusing to you?!", "Psych", "Burton Guster|gus|guster|burton", "tv", "There Might Be Blood", 3]
+  ["Should I slice this up for the road?", "Psych", "Shawn Spencer|shawn|sean", "tv", "Pilot", 1],
+  ["I don't lose things. I place things in locations which later elude me.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Shawn Has the Yips|the yips", 4]
  ],
  medium: [
   ["The extra T is for extra talent.", "Psych", "Burton Guster|gus|guster|burton", "tv", "American Duos", 2],
+  ["I'd rather shower with a bear.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Black and Tan: A Crime of Fashion|black and tan|a crime of fashion", 2],
+  ["You must be out of your damn mind!", "Psych", "Burton Guster|gus|guster|burton", "tv"],
+  ["I'm nobody's pawn. I'm a queen.", "Psych", "Burton Guster|gus|guster|burton", "tv", "There Might Be Blood", 3],
   ["Detective _____ is literally on fire.", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "Sixty-Five Million Years Off|65 million years off", 2],
-  ["Don't you dare learn a wrong lesson while I'm trying to teach you a right lesson!", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Zero to Murder in 60 Seconds|zero to murder in sixty seconds", 2],
-  ["Dude, we actually started an urban legend!", "Psych", "Burton Guster|gus|guster|burton", "tv", "Scary Sherry: Bianca's Toast|scary sherry", 1],
-  ["We're lucky if our psychic doesn't lick the body.", "Psych", "Chief Karen Vick|vick|chief vick|karen vick|the chief|chief|karen", "tv", "Psy vs. Psy", 2],
+  ["Just because you put syrup on something doesn't make it a pancake.", "Psych", "Shawn Spencer|shawn|sean", "tv", "True Grits", 6],
+  ["I can't help being a gorgeous fiend. It's just the card I drew.", "Psych", "Shawn Spencer|shawn|sean", "tv", "This Episode Sucks", 6],
+  ["I solve a case every week. And usually one around Christmas.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Bollywood Homicide", 4],
   ["If I was a fake psychic, it would be eerily similar.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Extradition: British Columbia|extradition", 4],
-  ["That also goes for your nonsense, malarkey, and shenanigans.", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "Let's Get Hairy", 4],
-  ["I'm not big on nude handshakes.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Death Is in the Air", 4],
-  ["I get productive when I'm nervous.", "Psych", "Burton Guster|gus|guster|burton", "tv", "Romeo and Juliet and Juliet", 5],
-  ["I'm the cream in a crying sandwich.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Dead Bear Walking", 5],
-  ["I still have Jiff in my ear.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Not Even Close... Encounters", 5],
-  ["And I left loose dirt to indicate a fresh dig.", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Romeo and Juliet and Juliet", 5],
-  ["Where'd you get that suit, the toilet store?", "Psych", "Shawn Spencer|shawn|sean", "tv", "Sixty-Five Million Years Off|65 million years off", 2],
-  ["Are you asking me out next to a dead person?", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "Shawn 2.0|shawn 2", 5]
+  ["Don't be the American adaptation of the British _____.", "Psych", "Shawn Spencer|shawn|sean", "tv", "High Top Fade Out", 4]
  ],
  hard: [
-  ["I'd rather shower with a bear.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Black and Tan: A Crime of Fashion|black and tan|a crime of fashion", 2],
-  ["Hooray for loopholes!", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Poker? I Barely Know Her", 1],
-  ["I'm nobody's pawn. I'm a queen.", "Psych", "Burton Guster|gus|guster|burton", "tv", "There Might Be Blood", 3],
-  ["I don't ask questions I don't want to know the answers to.", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "Shawn vs. the Red Phantom|red phantom", 1],
-  ["You two realize I carry a gun, right?", "Psych", "Chief Karen Vick|vick|chief vick|karen vick|the chief|chief|karen", "tv", "Disco Didn't Die. It Was Murdered!", 3],
-  ["I'm gonna crack her like a bad back!", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "American Duos", 2],
-  ["Better him than the neighbor's cat.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Not Even Close... Encounters", 5],
-  ["I coulda suffocated in there!", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Not Even Close... Encounters", 5],
-  ["Whoever said work was supposed to be fun?", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "Feet Don't Kill Me Now", 5],
-  ["Murder. Gangland-style execution, we never find your head.", "Psych", "Woody Strode|woody|the coroner|coroner", "tv", "Feet Don't Kill Me Now", 5],
-  ["There are lots of them. It's a shark attack.", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "The Head, the Tail, the Whole Damn Episode", 4],
-  ["Can't I? I think I can. I've seen it done.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "The Head, the Tail, the Whole Damn Episode", 4],
-  ["It's a good thing we wore our lucky shirts.", "Psych", "Henry Spencer|henry|shawns dad", "tv", "And Down the Stretch Comes Murder", 2],
-  ["A six hour window? What do your killers work at the cable company?", "Psych", "Burton Guster|gus|guster|burton", "tv", "Truer Lies", 3]
+  ["Well, the plot, unlike your hair, continues to thicken.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Santabarbaratown|santa barbara town", 6],
+  ["I feel like I have been incarcerated in a blueberry.", "Psych", "Nigel St. Nigel|nigel|nigel saint nigel|tim curry", "tv", "American Duos", 2],
+  ["I'm not one of your fans. I barely even like you.", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Lights, Camera... Homicidio|homicidio", 2],
+  ["Don't be this crevice in my arm.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Truer Lies", 3],
+  ["Sorry, I was too busy James Bonding it up in here.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Shawn Rescues Darth Vader", 6],
+  ["It is spelled S-H, comma-to-the-top, dynasty.", "Psych", "Shawn Spencer|shawn|sean", "tv", "Santabarbaratown|santa barbara town", 6],
+  ["Congratulations, kid, you just hit the disappointment trifecta.", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Pilot", 1],
+  ["Take pictures of moments, because that's what matters.", "Psych", "Shawn Spencer|shawn|sean", "tv", "One, Maybe Two, Ways Out", 5],
+  ["The chips say you're a cheater, cheater pumpkin eater!", "Psych", "Shawn Spencer|shawn|sean", "tv", "Poker? I Barely Know Her", 1],
+  ["Partners do not lie to each other, because partners put their lives in each other's hands.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Shawn Rescues Darth Vader", 6],
+  ["There are over four hundred stars in our galaxy. Maybe more.", "Psych", "Shawn Spencer|shawn|sean", "tv", "From the Earth to Starbucks", 1],
+  ["I got a call about two creepy dudes hanging out in the playground.", "Psych", "Buzz McNab|buzz|mcnab|officer mcnab", "tv", "Rob-a-Bye Baby|rob a bye baby", 2],
+  ["So what? Black people hadn't been invented yet?", "Psych", "Burton Guster|gus|guster|burton", "tv", "Psych: The Musical|the musical|musical", 7]
  ],
  brutal: [
-  ["Who keeps telling people I want snow globes for Christmas?!", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Gus's Dad May Have Killed an Old Guy", 2],
-  ["Nannies are criminally underpaid.", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Rob-a-Bye Baby", 2],
-  ["Oh my goodness, a Daisy Red Ryder! I had one of these when I was a kid.", "Psych", "Buzz McNab|mcnab|buzz|officer mcnab", "tv", "Gus's Dad May Have Killed an Old Guy", 2],
-  ["Well, I did go to cheerleader camp. For two weeks. I got kicked out.", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "American Duos", 2],
-  ["No, there's water spilling out of me for some other reason!", "Psych", "Chief Karen Vick|vick|chief vick|karen vick|the chief|chief|karen", "tv", "Shawn vs. the Red Phantom|red phantom", 1],
-  ["You can't give someone glaucoma.", "Psych", "Burton Guster|gus|guster|burton", "tv", "Sixty-Five Million Years Off|65 million years off", 2],
-  ["How do you escape when you're locked in the trunk of a car?", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Shawn Takes a Shot in the Dark", 4],
-  ["That was the giveaway! Pardon me for trying to challenge you!", "Psych", "Henry Spencer|henry|shawns dad", "tv", "Romeo and Juliet and Juliet", 5],
-  ["No, that's the word starfish.", "Psych", "Woody Strode|woody|the coroner|coroner", "tv", "Not Even Close... Encounters", 5],
-  ["Why do you tell me these things?", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "Extradition II: The Actual Extradition Part|extradition 2|extradition part 2|extradition ii|the actual extradition part", 5],
-  ["Have you guys ever seen those Batman movies?", "Psych", "Pierre Despereaux|despereaux|pierre|desperaux", "tv", "Extradition II: The Actual Extradition Part|extradition 2|extradition part 2|extradition ii|the actual extradition part", 5],
-  ["If you think I'm sick, you ain't seen nothing yet.", "Psych", "Mr. Yang|yang|mary yang|ms yang", "tv", "Mr. Yin Presents", 4],
-  ["Google 'missing foot'? That was your plan?", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "Any Given Friday Night at 10PM, 9PM Central|any given friday night|any given friday", 3],
-  ["I had no idea you were so serious about bowling.", "Psych", "Juliet O'Hara|juliet|jules|ohara|detective ohara", "tv", "He Loves Me, He Loves Me Not, He Loves Me, Oops He's Dead|he loves me he loves me not|oops hes dead", 1]
+  ["Just yesterday you told me you intend on having your wedding in space.", "Psych", "Burton Guster|gus|guster|burton", "tv", "High Noon-ish|high noonish|high noon", 4],
+  ["We're so far off the grid I think we may be back on the grid.", "Psych", "Shawn Spencer|shawn|sean", "tv", "The Tao of Gus", 6],
+  ["I would rather learn to play the harp.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "This Episode Sucks", 6],
+  ["Don't be a myopic chihuahua.", "Psych", "Shawn Spencer|shawn|sean", "tv", "There Might Be Blood", 3],
+  ["I'm nobody's charity case. I demand I dig my own grave!", "Psych", "Burton Guster|gus|guster|burton", "tv", "No Country for Two Old Men", 7],
+  ["_____ wants to know if your boat has cable.", "Psych", "Shawn Spencer|shawn|sean", "tv", "The Head, the Tail, the Whole Damn Episode", 4],
+  ["Don't be the comma in 'Earth, Wind & Fire.'", "Psych", "Shawn Spencer|shawn|sean", "tv"],
+  ["That's the real world. Not some magical 'feelings' place.", "Psych", "Carlton Lassiter|lassiter|lassie|carlton|detective lassiter", "tv", "Feet Don't Kill Me Now", 5],
+  ["We are men, _____. The world is our toilet.", "Psych", "Shawn Spencer|shawn|sean", "tv"],
+  ["Don't be the 'iiiiiiiit' in 'wait for iiiiiiiit.'", "Psych", "Shawn Spencer|shawn|sean", "tv", "A Very Juliet Episode", 4],
+  ["I'm here for a tanning appointment.", "Psych", "Burton Guster|gus|guster|burton", "tv", "He Loves Me, He Loves Me Not, He Loves Me, Oops He's Dead|he loves me he loves me not|he loves me", 1],
+  ["Is that Mauricio in there?", "Psych", "Shawn Spencer|shawn|sean", "tv", "Shawn and Gus Truck Things Up|truck things up", 8]
  ]
 }
 };

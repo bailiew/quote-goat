@@ -39,9 +39,6 @@ h2{font:400 22px/1.2 var(--display);margin-bottom:8px}
 .chip{justify-self:start}
 .chip.r{text-align:right;justify-self:end}
 .quit{border:0;background:rgba(255,255,255,.92);min-height:44px;padding:0 14px;font-weight:700}
-.shout{position:absolute;left:0;right:0;top:4px;text-align:center;font:400 49px/1 var(--display);color:#fff;text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),4px 8px var(--ink),-4px 8px var(--ink);pointer-events:none;opacity:0}
-.shout.on{animation:shout 1.9s both}
-@keyframes shout{0%{opacity:0;transform:scale(.5) rotate(-6deg)}14%{opacity:1;transform:scale(1.12) rotate(-3deg)}24%,80%{opacity:1;transform:rotate(-3deg)}100%{opacity:0;transform:translateY(-14px) rotate(-3deg)}}
 .time{height:14px;background:var(--wash);overflow:hidden;margin-bottom:12px}
 .time i{display:block;height:100%;width:100%;background:#2493e6;transform-origin:left}
 .time.low i{background:#e2332d}
@@ -70,7 +67,6 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
 .fact b{display:block;font:400 21px/1.2 var(--display);color:var(--sun);margin-bottom:3px}
 .said{font-weight:700;margin-bottom:10px}
 .big{font:400 clamp(39px,14vw,57px)/1 var(--display);padding-top:6px}
-#tname{margin-bottom:10px}
 .ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0 14px}
 .ladder i{height:10px;background:var(--line)}
 .ladder i.on{background:var(--pink)}
@@ -82,8 +78,8 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
 .two .plain{margin:0;border:2px solid var(--line);text-decoration:none}
 #menu .panel{flex:0 1 auto}
 @media(max-height:800px){h1{font-size:clamp(58px,18vw,76px);white-space:nowrap;padding-top:8px}#menu .gap{min-height:84px}#menu .cats,#menu .diff,.go.day{margin-bottom:10px}#menu h2{margin-bottom:4px}#menu .panel{padding:12px 14px 6px}#menu .plain{margin-top:2px}}
-@media(max-height:560px){.chip{padding:4px 10px}.gap{min-height:74px}.panel{padding:12px}.time{margin-bottom:8px;height:10px}blockquote{font-size:18px;margin:3px 0 8px}blockquote.long{font-size:16px}.slot{min-height:46px;padding:4px 9px}.under{margin-top:0}.shout{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}.shout.on{animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}}
+@media(max-height:560px){.chip{padding:4px 10px}.gap{min-height:74px}.panel{padding:12px}.time{margin-bottom:8px;height:10px}blockquote{font-size:18px;margin:3px 0 8px}blockquote.long{font-size:16px}.slot{min-height:46px;padding:4px 9px}.under{margin-top:0}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
 </style>
 </head>
 <body>
@@ -96,8 +92,8 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
       <button class="go day" id="daily"></button>
       <h2 id="lc">Category</h2><div class="cats" id="cats" role="group" aria-labelledby="lc"></div>
       <h2 id="ld">Difficulty</h2><div class="diff" id="diff" role="group" aria-labelledby="ld"></div>
-      <button class="go" id="play">Take off</button>
-      <button class="plain" id="tour">Preview all six levels</button>
+      <button class="go" id="play">Start climbing</button>
+      <button class="plain" id="tour">Preview the climb</button>
     </div>
   </section>
 
@@ -105,9 +101,9 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
     <div class="hud">
       <div class="chip"><span id="feet"></span><b id="miles"></b></div>
       <button class="quit" id="quit">Quit</button>
-      <div class="chip r"><span id="stage"></span><b id="pts"></b></div>
+      <div class="chip r"><b id="pts"></b></div>
     </div>
-    <div class="gap"><div class="shout" id="shout" aria-live="polite"></div></div>
+    <div class="gap"></div>
 
     <div class="panel" id="ask">
       <div class="time" id="time"><i></i></div>
@@ -130,9 +126,8 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
     </div>
 
     <div class="panel" id="tourbox" hidden>
-      <p class="big" id="tname"></p>
       <div class="fact"><b id="tAt"></b><span id="tfact"></span></div>
-      <button class="go" id="tnext">Fly higher</button>
+      <button class="go" id="tnext">Climb higher</button>
     </div>
   </section>
 
@@ -141,7 +136,7 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
     <div class="panel" style="max-height:74%">
       <p class="big" id="ename"></p><p id="esum"></p>
       <div class="ladder" id="ladder"></div>
-      <button class="go" id="again">Fly again</button>
+      <button class="go" id="again">Climb again</button>
       <ul class="recap" id="recap"></ul>
       <div class="two"><button class="plain" id="share">Share result</button><button class="plain" id="home">Change category</button></div>
     </div>

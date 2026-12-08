@@ -1,14 +1,12 @@
 // ---- Tuning: change the numbers here ----
-const POINTS = { source: 40, who: 60, episode: 75 };     // every 100 points is a new level
+const POINTS = { source: 40, who: 60, episode: 80 };     // 20 points is one hop, 100 is a new level: keep these multiples of 20
 const ROUNDS = 6, EPISODE_SECONDS = 15;                  // minimum time left once only the episode remains
 const LEVELS = { easy: ["Easy", 35], medium: ["Medium", 30], hard: ["Hard", 25], brutal: ["Brutal", 20] };   // seconds per quote
 const DAILY = ["easy", "easy", "medium", "medium", "hard", "brutal"];   // the daily gets harder as it goes
 const CATS = {
   disney: ["Disney", "Movie or show", "Character"], history: ["History", "Speech or moment", "Who said it"],
-  scripture: ["Scripture", "Book", "Who said it"], movies: ["Movies", "Movie", "Character"], psych: ["Psych", "Show", "Character"], all: ["All"]
+  scripture: ["Scripture", "Book", "Who said it"], movies: ["Film & TV", "Movie", "Character"], psych: ["Psych", "Show", "Character"], all: ["All"]
 };
-const STAGES = [["Buzz Buzz", "Bee", "in the grass"], ["Bawk Bawk", "Chicken", "over the garden"], ["Chirp Chirp", "Songbird", "in the treetops"],
-  ["Squawk Squawk", "Hawk", "in the mountains"], ["Zoom Zoom", "Airplane", "above the clouds"], ["Blast Off", "Rocket", "in space"]];
 // climb (in stages, 100 points each) to miles
 const ALT = [[0, .0004], [1, .0019], [2, .0076], [3, .25], [4, 4.4], [5, 12], [6, 250], [7.5, 870]];
 // [miles, fact]: the game shows the highest unseen fact at or below you
@@ -20,6 +18,7 @@ const FACTS = [
   [.0019, "A basketball hoop is 10 feet up. You could dunk from here."],
   [.0019, "The longest recorded chicken flight lasted just 13 seconds."],
   [.0019, "Chickens descend from red junglefowl, which fly up into trees to sleep."],
+  [.0024, "A mountain goat can leap about 12 feet in a single bound."],
   [.0034, "You're past the tallest giraffes, which reach about 18 feet."],
   [.0076, "A songbird's voice box can make two different notes at the same time."],
   [.0076, "Many songbirds migrate at night and use the stars to steer."],
@@ -31,6 +30,7 @@ const FACTS = [
   [.52, "You're above the Burj Khalifa, the world's tallest building at 2,717 feet."],
   [1, "You're more than a mile high. Denver, Colorado sits at exactly 5,280 feet."],
   [1.17, "You've passed the elevation of Moraine Lake in Canada, 6,181 feet. Fine rock dust from glaciers makes it turquoise."],
+  [2.5, "Mountain goats live as high as 13,000 feet. You're above their usual range now."],
   [2.75, "You're higher than Mount Whitney, the tallest peak in the lower 48 states."],
   [4.4, "You're above Machapuchare in Nepal, a sacred peak that is closed to climbers."],
   [4.4, "A typical cumulus cloud weighs about a million pounds. It floats because it's so spread out."],
@@ -57,7 +57,7 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("winged
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const miles = p => { let i = 0; while (i < ALT.length - 2 && p > ALT[i + 1][0]) i++; const [a, x] = ALT[i], [b, y] = ALT[i + 1]; return x * (y / x) ** Math.min(1, (p - a) / (b - a)); };
 const fmtMi = m => (m < .1 ? m.toFixed(4) : m < 1 ? m.toFixed(2) : m < 20 ? m.toFixed(1) : Math.round(m)) + (m.toFixed(1) === "1.0" ? " mile" : " miles");
-const layer = m => m < 7.5 ? Math.round(m * 5280).toLocaleString("en-US") + " feet up" : m < 31 ? "Stratosphere" : m < 53 ? "Mesosphere" : m < 497 ? "Thermosphere" : "Exosphere";
+const feet = m => Math.round(m * 5280).toLocaleString("en-US") + " feet", height = m => m < 1 ? feet(m) : fmtMi(m);
 const stageOf = p => Math.max(0, Math.min(5, Math.floor(p + .001)));
 
 // ---- Answer checking: ignores case, punctuation and "the", forgives small typos ----
@@ -97,9 +97,9 @@ if (!CATS[cat]) cat = "disney"; if (!LEVELS[diff]) diff = "easy";
 
 function show(id) { for (const s of ["menu", "fly", "end"]) $(s).hidden = s !== id; place(); }
 function panel(id) { for (const s of ["ask", "reveal", "tourbox"]) $(s).hidden = s !== id; place(); }
-function place() {   // keep the flyer centred in whatever space the panels leave
+function place() {   // keep the goat centred in whatever space the panels leave
   const gap = [...document.querySelectorAll(".gap")].find(g => g.offsetParent); if (!gap) return;
-  const r = gap.getBoundingClientRect(); World.flyerY = r.top + r.height * .56; World.scale = Math.max(.62, Math.min(1.35, r.height / 190));
+  const r = gap.getBoundingClientRect(); World.flyerY = r.top + r.height * .6; World.scale = Math.max(.62, Math.min(1.1, r.height / 190));
 }
 function fit() { const v = window.visualViewport; if (v) { $("app").style.height = v.height + "px"; $("app").style.transform = `translateY(${v.offsetTop}px)`; } place(); }
 
@@ -118,9 +118,10 @@ function menu() {
   $("daily").textContent = on && s.log.length >= ROUNDS ? `Daily done: ${s.log.reduce((t, l) => t + l.gain, 0)} points` : on && s.log.length ? "Finish today's daily" : `Daily, ${dayName(n)}`;
 }
 function card(k, d, [q, source, who, note, episode, season]) {
-  const tv = note === "tv", l = k === "disney" ? [tv ? "Show" : "Movie", "Character"] : CATS[k].slice(1);
-  const steps = [{ label: l[0], a: source, pts: POINTS.source, ask: `Name the ${l[0].toLowerCase()}` }, { label: l[1], a: who, pts: POINTS.who, ask: "Who said it?" }];
-  if (episode) steps.push({ label: "Episode", a: episode, pts: POINTS.episode, ask: "Which episode?", hint: `Episode (S${season})`, ep: true });
+  const sketch = note === "sketch", tv = sketch || note === "tv", l = k === "disney" || k === "movies" ? [tv ? "Show" : "Movie", sketch ? "Who said it" : "Character"] : CATS[k].slice(1);
+  const steps = [{ label: l[0], a: source, pts: POINTS.source, ask: `Name the ${l[0].toLowerCase()}` }];
+  if (who) steps.push({ label: l[1], a: who, pts: POINTS.who, ask: "Who said it?" });
+  if (episode) { const e = sketch ? "Sketch" : "Episode"; steps.push({ label: e, a: episode, pts: POINTS.episode, ask: `Which ${e.toLowerCase()}?`, hint: season ? `${e} (S${season})` : e, ep: true }); }
   return { k, d, q, steps, ref: tv ? "" : note || "" };
 }
 function deal() {
@@ -142,12 +143,12 @@ function dealDaily(n) {
 }
 function begin() {
   G = { deck: deal(), i: 0, pts: 0, log: [], facts: new Set(), name: `${CATS[cat][0]}, ${LEVELS[diff][0]}` };
-  World.jump(0); World.rate = .9; show("fly"); ask();
+  World.jump(0); show("fly"); ask();
 }
 function daily() {
   const n = today(), { deck, log } = savedDaily(n) || { deck: dealDaily(n), log: [] };
   G = { deck, day: n, i: log.length, pts: log.reduce((t, l) => t + l.gain, 0), log: log.map((l, i) => ({ x: deck[i], gain: l.gain })), facts: new Set(), name: `the ${dayName(n)} daily` };
-  World.rate = .9;
+ 
   if (G.i >= ROUNDS) return end();
   World.jump(G.pts / 100); show("fly"); ask();
 }
@@ -196,8 +197,8 @@ function finish(late) {
   $("gain").textContent = gain ? `+${gain} points` : late === true ? "Time's up" : "No points"; $("gain").classList.toggle("zero", !gain);
   $("said").textContent = `“${x.q}”`;
   $("answers").replaceChildren(...x.steps.map((s, n) => { const el = document.createElement("div"); slot(el, s.label, s.a.split("|")[0] + (!n && x.ref ? ` (${x.ref.replace(/^.* /, "")})` : ""), s.given ? "given" : G.got[n] ? "got" : "miss"); return el; }));
-  const p = G.pts / 100; World.target = Math.min(p, 7.5); fact(p, "factAt", "fact", G.facts);
-  $("next").textContent = G.i + 1 < ROUNDS ? "Next quote" : "See how high you flew"; hud(); panel("reveal"); $("next").focus({ preventScroll: true });
+  const p = G.pts / 100; World.target = p; fact(p, "factAt", "fact", G.facts);
+  $("next").textContent = G.i + 1 < ROUNDS ? "Next quote" : "See how high you climbed"; hud(); panel("reveal"); $("next").focus({ preventScroll: true });
 }
 function fact(p, at, el, used) {
   const m = miles(p) * 1.002, ok = FACTS.filter(f => f[0] <= m), fresh = ok.filter(f => !used.has(f)), pool = fresh.length ? fresh : ok;
@@ -208,35 +209,34 @@ function hud() { $("pts").textContent = G ? G.pts + " points" : "Preview"; }
 function next() { if (++G.i < ROUNDS) ask(); else end(); }
 function end() {
   const p = G.pts / 100, s = stageOf(p);
-  World.target = Math.min(p, 7.5); $("ename").textContent = STAGES[s][0] + "!";
-  $("esum").textContent = `You flew ${fmtMi(miles(p))} high with ${G.pts} points in ${G.name}.`;
-  $("ladder").innerHTML = STAGES.map((_, i) => `<i class="${i <= s ? "on" : ""}"></i>`).join("");
+  World.target = p; $("ename").textContent = height(miles(p)) + " high!";
+  $("esum").textContent = `You scored ${G.pts} points in ${G.name}.`;
+  $("ladder").innerHTML = Array.from({ length: 6 }, (_, i) => `<i class="${i <= s ? "on" : ""}"></i>`).join("");
   $("recap").replaceChildren(...G.log.map(({ x, gain }) => {
     const li = document.createElement("li"), q = document.createElement("div"), n = document.createElement("b"), a = document.createElement("span");
-    q.textContent = `“${x.q}”`; n.textContent = "+" + gain; a.textContent = [x.steps[1], x.steps[0], ...x.steps.slice(2)].map(t => t.a.split("|")[0]).join(", "); li.append(q, n, a); return li;
+    q.textContent = `“${x.q}”`; n.textContent = "+" + gain; a.textContent = [x.steps[1], x.steps[0], ...x.steps.slice(2)].filter(Boolean).map(t => t.a.split("|")[0]).join(", "); li.append(q, n, a); return li;
   }));
   $("again").hidden = !!G.day; $("share").textContent = "Share result"; $("home").textContent = G.day ? "Back to menu" : "Change category";
   show("end"); $("end").querySelector(".panel").scrollTop = 0;
 }
 async function share() {
-  const s = stageOf(G.pts / 100), text = `Quote Goat: ${STAGES[s][0]}! I flew ${fmtMi(miles(G.pts / 100))} high with ${G.pts} points in ${G.name}.`;
+  const text = `Quote Goat: I climbed ${height(miles(G.pts / 100))} high with ${G.pts} points in ${G.name}.`;
   try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $("share").textContent = "Copied"; } }
   catch (e) { if (e.name !== "AbortError") $("share").textContent = "Couldn't share"; }
 }
-function home() { clearInterval(tick); if (G) G.open = false; G = null; T = -1; World.rate = 2.4; World.target = 0; show("menu"); menu(); }
+function home() { clearInterval(tick); if (G) G.open = false; G = null; T = -1; World.jump(0); show("menu"); menu(); }
 
 // ---- Level preview ----
 let T = -1; const tourFacts = new Set();
 function tour() {
   T++; if (T > 5) return home();
-  const p = T === 0 ? 0 : T + .35; World.rate = .9; World.target = p; if (!T) tourFacts.clear();
-  G = null; hud(); $("tname").textContent = STAGES[T][0];
-  fact(p, "tAt", "tfact", tourFacts); $("tnext").textContent = T < 5 ? "Fly higher" : "Back to the ground"; show("fly"); panel("tourbox");
+  const p = T === 0 ? 0 : T + .4; World.target = p; if (!T) tourFacts.clear();
+  G = null; hud();
+  fact(p, "tAt", "tfact", tourFacts); $("tnext").textContent = T < 5 ? "Climb higher" : "Back to the ground"; show("fly"); panel("tourbox");
 }
 
 // ---- Wiring ----
-World.onFrame = p => { if ($("fly").hidden) return; const m = miles(p); $("miles").textContent = fmtMi(m); $("feet").textContent = layer(m); $("stage").textContent = STAGES[stageOf(p)][1]; };
-World.onStage = (s, up) => { if (!up || $("fly").hidden) return; const e = $("shout"); e.textContent = STAGES[s][0] + "!"; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); };
+World.onFrame = p => { if ($("fly").hidden) return; const m = miles(p); $("miles").textContent = fmtMi(m); $("feet").textContent = m < 7.5 ? feet(m) : ""; };
 $("cats").onclick = e => { const k = e.target.dataset.k; if (k) { cat = k; store.set("cat", k); menu(); $("cats").querySelector(`[data-k=${k}]`).focus(); } };
 $("diff").onclick = e => { const k = e.target.dataset.k; if (k) { diff = k; store.set("diff", k); menu(); $("diff").querySelector(`[data-k=${k}]`).focus(); } };
 $("form").onsubmit = e => { e.preventDefault(); if (G?.open) check($("guess").value); $("guess").focus({ preventScroll: true }); };

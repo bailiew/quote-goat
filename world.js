@@ -1,11 +1,11 @@
-// The sky you climb, in pixel art. Shapes are drawn small, then every pixel snaps to a fixed palette.
+// The mountain you climb, in pixel art. Shapes are drawn small, then every pixel snaps to a fixed palette.
 // World.p is the climb, in stages: 0 = grass, 1 = garden, 2 = treetops, 3 = mountains, 4 = clouds, 5+ = space.
 const World = (() => {
   let c; const cv = document.getElementById("sky"); c = cv.getContext("2d", { willReadFrequently: true });
   const PX = 3;   // size of one art pixel on screen: raise it for a chunkier look
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, U = 0, t = 0, last = 0, pop = 0, shown = 0;
-  const w = { p: 0, target: 0, rate: 0.9, flyerY: 260, flyerX: null, onStage: null };
+  const w = { p: 0, target: 0, flyerY: 260 };
   const TAU = Math.PI * 2;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -13,7 +13,7 @@ const World = (() => {
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, k) => { a = hex(a); b = hex(b); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k))})`; };
 
-  const PAL = "9ad4f0bfe3eedff0dcf0f2cc86c9ee14233bffffff020309050c2a0b2c660b8fa614493a173a7c1b5b451b65961c6fc01f5fb01f7a2c1f7bd62a4e782b21182d6b302d8fd52f9a3533312f3c7f343fd0cf40566f4bb0ee4d30204e61804f9a3c4f9d574fae3a513f665b9bda5c71905fbdf06a4b386f9a356fa54874b8437889a37a2f167a4a257a52bd7f9cc07fae5a86c4568a5a388adcff8d6a4e8d84678e17308f6f9294a6bd9bdb589db8d6a2cc68a5dcf7a685dea8471aa89d7aa8d67ab4651cb5502ab9c7d8b9e0f7c9eefacbd6e6cf7a62d98a25d9a441dfe5eee0246fe02b48e2332de37fb4e59a7ce6f6b8e8453ce98245e9ddc8f08a1df0b03ff2629bf2a3cbf3b52af4566bf6bd97f6eedff7a21bfdf0b4ff7a1fffc628ffd75affd9a8ffe07affe3c4".match(/.{6}/g).map(h => hex("#" + h));
+  const PAL = "8d8a7c5f5f5c9a8f806a60588794a854627ca3b0c464728e7d7a9946466aa9a7b45d5c70d8d6e0e9eef63a3f4b9ad4f0bfe3eedff0dcf0f2cc86c9ee14233bffffff020309050c2a0b2c660b8fa614493a173a7c1b5b451b65961c6fc01f5fb01f7a2c1f7bd62a4e782b21182d6b302d8fd52f9a3533312f3c7f343fd0cf40566f4bb0ee4d30204e61804f9a3c4f9d574fae3a513f665b9bda5c71905fbdf06a4b386f9a356fa54874b8437889a37a2f167a4a257a52bd7f9cc07fae5a86c4568a5a388adcff8d6a4e8d84678e17308f6f9294a6bd9bdb589db8d6a2cc68a5dcf7a685dea8471aa89d7aa8d67ab4651cb5502ab9c7d8b9e0f7c9eefacbd6e6cf7a62d98a25d9a441dfe5eee0246fe02b48e2332de37fb4e59a7ce6f6b8e8453ce98245e9ddc8f08a1df0b03ff2629bf2a3cbf3b52af4566bf6bd97f6eedff7a21bfdf0b4ff7a1fffc628ffd75affd9a8ffe07affe3c4".match(/.{6}/g).map(h => hex("#" + h));
   const SKY = [
     [0, "#67c1ee", "#e6f6b8"], [1, "#5fbdf0", "#fdf0b4"], [2, "#4bb0ee", "#c9eefa"], [3, "#1f7bd6", "#a5dcf7"],
     [3.8, "#1b6596", "#f6bd97"], [4.3, "#2469b8", "#b9e0f7"], [5, "#0b2c66", "#5b9bda"], [5.6, "#050c2a", "#173a7c"], [6.2, "#03040f", "#0a1433"], [9, "#020309", "#080d24"]
@@ -24,8 +24,9 @@ const World = (() => {
   const circle = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
   const oval = (x, y, a, b, r = 0) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, TAU); c.fill(); };
   const path = (pts, close = true) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); if (close) c.closePath(); };
+  let moving = false;
   function tile(gap, speed, margin, fn) {
-    const off = t * speed;
+    const off = moving ? t * speed * .5 : 0;
     for (let i = Math.floor((off - margin) / gap); i * gap - off < W + margin; i++) fn(snap(i * gap - off + (rnd(i) - .5) * gap * .5), i);
   }
 
@@ -166,8 +167,8 @@ const World = (() => {
 
   function hills() {
     const y = Y(-.02, .55); if (y > H + 40) return;
-    c.fillStyle = "#a8d67a"; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, y - 44 + Math.sin((x + t * 8) / 150) * 22); c.lineTo(W, H); c.fill();
-    c.fillStyle = "#86c456"; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, y + Math.sin((x + t * 16) / 110 + 2) * 16); c.lineTo(W, H); c.fill();
+    c.fillStyle = "#a8d67a"; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, y - 44 + Math.sin(x / 150) * 22); c.lineTo(W, H); c.fill();
+    c.fillStyle = "#86c456"; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, y + Math.sin(x / 110 + 2) * 16); c.lineTo(W, H); c.fill();
   }
   function flower(x, g, h, i) {
     const sw = calm ? 0 : Math.sin(t * 1.3 + i) * 7, top = g - h, hx = x + sw;
@@ -222,7 +223,7 @@ const World = (() => {
     }
   }
 
-  // ---- the six flyers, each drawn facing right around (0,0), about 90px wide
+  // ---- the six neighbours you meet on the way up, each drawn facing right around (0,0)
   const eye = (x, y, r = 4) => { c.fillStyle = "#14233b"; circle(x, y, r * .85); };
   const FLY = [
     function bee() {
@@ -279,20 +280,84 @@ const World = (() => {
     }
   ];
 
-  function flyer() {
+  // ---- the mountain: one tall crag, a ledge every 0.2 stages (20 points), summit flag at the top
+  const STEP = .2, TOP = 7.6; w.top = TOP;
+  const ROCK = [[0, "#8d8a7c", "#5f5f5c"], [2, "#9a8f80", "#6a6058"], [3.2, "#8794a8", "#54627c"], [4.3, "#a3b0c4", "#64728e"], [5.3, "#7d7a99", "#46466a"], [6.6, "#a9a7b4", "#5d5c70"], [9, "#a9a7b4", "#5d5c70"]];
+  const rock = (u, n) => { let i = 0; while (i < ROCK.length - 2 && u > ROCK[i + 1][0]) i++; const a = ROCK[i], b = ROCK[i + 1]; return mix(a[n], b[n], clamp((u - a[0]) / (b[0] - a[0]), 0, 1)); };
+  const foot = () => 35 * w.scale, span = () => Math.min(W, 560), mid = () => W / 2 + span() * .07;
+  const half = u => span() * (.48 - .038 * Math.max(0, u)) * (u > TOP - .25 ? clamp((TOP + .02 - u) / .27, 0, 1) * .6 + .4 : 1);
+  const ledgeX = k => k * STEP > TOP - .01 ? mid() : mid() + (k % 2 ? 1 : -1) * Math.min(span() * .27, half(k * STEP) * (.5 + rnd(k + 40) * .2));
+  const ledgeY = k => Y(k * STEP) + snap(foot());
+  function crag() {
+    const row = PX * 2, peak = ledgeY(Math.round(TOP / STEP));
+    for (let y = Math.max(-row, snap(peak)); y < H; y += row) {
+      const u = w.p - (y - foot() - w.flyerY) / U; if (u < -.3) break;
+      const n = Math.floor(u * 46), big = Math.floor(u * 9), hw = half(u);
+      const l = snap(mid() - hw - rnd(big) * 22 - rnd(n) * 9), e = snap(mid() + hw + rnd(big + 70) * 22 + rnd(n + 300) * 9), m = snap(mid() + hw * .22 + Math.sin(u * 7) * hw * .22 + rnd(n + 90) * 9);
+      c.fillStyle = rock(u, 1); c.fillRect(l, y, m - l, row); c.fillStyle = rock(u, 2); c.fillRect(m, y, e - m, row);
+      c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(l, y, PX * 2, row);
+    }
+    // facets, cracks and snow, each fixed to its own height
+    for (let i = Math.max(0, Math.floor((w.p - 1.1) * 22)); i < (w.p + 1.1) * 22; i++) {
+      const u = i / 22; if (u > TOP - .2) break;
+      const hw = half(u), x = snap(mid() + (rnd(i + 11) * 1.7 - .85) * hw), y = Y(u) + snap(foot()), z = 12 + rnd(i + 31) * 26; if (y < -60 || y > H + 60) continue;
+      const snow = u > 2.9 && u < 5.2 && rnd(i + 8) < .45;
+      c.fillStyle = snow ? "#e9eef6" : rnd(i + 5) < .5 ? "rgba(255,255,255,.2)" : "rgba(20,35,59,.24)";
+      path(snow ? [x - z, y, x + z * .8, y - 5, x + z * .4, y + 8, x - z * .1, y + z * .5, x - z * .5, y + 8] : [x, y - z, x + z * .6, y + z * .3, x - z * .5, y + z * .6]); c.fill();
+      if (u < 2.2 && rnd(i + 60) < .28) { c.fillStyle = "#57bb3d"; for (let k = -2; k < 3; k++) c.fillRect(x + k * 6, y - 6 + Math.abs(k) * 3, PX, 12); }
+    }
+  }
+  function ledges() {
+    const last = Math.round(TOP / STEP);
+    for (let k = Math.max(0, Math.floor((w.p - 1.2) / STEP)); k <= Math.min(last, (w.p + 1.2) / STEP); k++) {
+      const x = snap(ledgeX(k)), y = ledgeY(k), u = k * STEP, b = 50 + rnd(k) * 12; if (y < -40 || y > H + 60) continue;
+      const turf = u < 3 ? ["#74c747", "#2f9a35"] : u < 5 ? ["#ffffff", "#cfe3f5"] : ["#d8d6e0", "#a9a7b4"];
+      c.fillStyle = "rgba(20,35,59,.35)"; path([x - b * .8, y + 14, x + b * .9, y + 14, x + b * .3, y + 50, x - b * .3, y + 42]); c.fill();
+      c.fillStyle = rock(u, 2); path([x - b, y + 3, x + b, y + 3, x + b * .72, y + 21, x + b * .2, y + 29, x - b * .5, y + 23]); c.fill();
+      c.fillStyle = rock(u, 1); path([x - b, y + 3, x + b * .3, y + 3, x + b * .1, y + 16, x - b * .55, y + 18]); c.fill();
+      c.fillStyle = turf[1]; c.fillRect(snap(x - b), y + 3, snap(b * 2), 6); c.fillStyle = turf[0]; c.fillRect(snap(x - b), y, snap(b * 2), 6);
+      for (let j = 0; j < 7; j++) { c.fillStyle = turf[j % 2]; c.fillRect(snap(x - b + rnd(k * 9 + j) * b * 1.9), y + 6, 6, 3 + Math.round(rnd(j + k) * 2) * 3); }
+      if (k === last) { c.fillStyle = "#e9eef6"; c.fillRect(x + 36, y - 78, 3, 78); const f = calm ? 0 : Math.round(Math.sin(t * 5)) * 3; c.fillStyle = "#cf1f6b"; path([x + 39, y - 78, x + 78, y - 66 + f, x + 39, y - 51]); c.fill(); }
+    }
+  }
+
+  // the goat, facing right with its hooves at y = 35. q is 0 standing, up to 1 mid-hop
+  function goat(q, helmet) {
+    const leg = (x, reach, col) => { c.strokeStyle = col; c.lineWidth = 8; c.lineCap = "butt"; path([x, 8, x + reach * q * .4, 22 - q * 4, x + reach * q, 33 - q * 8], false); c.stroke(); c.fillStyle = "#3a3f4b"; c.fillRect(x + reach * q - 5, 29 - q * 8, 10, 6); };
+    leg(-17, -20, "#c3ccd9"); leg(19, 20, "#c3ccd9");
+    c.fillStyle = "#e9eef6"; path([-33, -10, -43, -19, -40, -5, -32, 0]); c.fill();
+    oval(-5, -3, 31, 18); path([8, -16, 22, -34, 39, -22, 28, 6, 12, 12]); c.fill();
+    leg(-25, -26, "#e9eef6"); leg(12, 26, "#e9eef6");
+    c.fillStyle = "#c3ccd9"; path([-32, 6, 20, 6, 15, 19, 9, 12, 3, 21, -4, 13, -10, 21, -17, 13, -24, 19]); c.fill();
+    c.fillStyle = "#fff"; oval(-8, -11, 23, 8); path([10, -14, 21, -31, 27, -26, 20, -4]); c.fill();
+    c.strokeStyle = "#3a3f4b"; c.lineWidth = 5; c.beginPath(); c.moveTo(27, -33); c.quadraticCurveTo(27, -49, 13, -55); c.stroke();
+    c.fillStyle = "#fff"; oval(36, -25, 15, 10, .4); c.fillStyle = "#c3ccd9"; oval(20, -31, 8, 4, .5);
+    c.fillStyle = "#8d8a9c"; oval(47, -19, 5, 5); c.fillStyle = "#fff"; path([33, -17, 44, -14, 38, 3]); c.fill();
+    c.fillStyle = "#14233b"; if (Math.sin(t * .9) < .992) c.fillRect(33, -30, 5, 6);
+    if (helmet) { c.strokeStyle = "#8adcff"; c.lineWidth = 4; c.beginPath(); c.arc(31, -29, 31, 0, TAU); c.stroke(); c.fillStyle = "#fff"; c.fillRect(44, -50, 5, 9); c.fillStyle = "#e2332d"; c.fillRect(14, -4, 27, 6); }
+  }
+
+  let from = 0, to = 0, q = 0, rest = 0, side = 1, guests = [];
+  function climber() {
     const st = clamp(Math.floor(w.p + .001), 0, 5);
-    if (st !== shown) { const up = st > shown; shown = st; pop = 1; if (w.onStage) w.onStage(st, up); }
-    const x = w.flyerX ?? W / 2, y = w.flyerY + (calm ? 0 : Math.sin(t * 2.2) * 7), climb = clamp(w.target - w.p, 0, 1);
+    if (st !== shown) { const up = st > shown; shown = st; if (up) { pop = 1; guests.push([st, t]); } }
+    guests = guests.filter(visitor);
+    const hop = Math.sin(q * Math.PI), x = ledgeX(from) + (ledgeX(to) - ledgeX(from)) * q, y = w.flyerY - hop * (calm ? 20 : 62) * w.scale;
     if (pop > 0) { c.strokeStyle = `rgba(255,255,255,${pop})`; c.lineWidth = 7 * pop; c.beginPath(); c.arc(x, y, 50 + (1 - pop) * 95, 0, TAU); c.stroke(); }
-    if (climb > .05 && !calm) { c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 3; c.lineCap = "round"; for (let k = 0; k < 9; k++) { const q = (t * 2.4 + rnd(k)) % 1, lx = x + (rnd(k + 5) - .5) * 260; path([lx, y - 130 + q * 260, lx, y - 92 + q * 260], false); c.stroke(); } }
-    if (st === 4) { c.fillStyle = "#fff"; for (let k = 0; k < 9; k++) c.fillRect(snap(x - (62 + k * 18) * w.scale), snap(y + 9 + k), 12 - k, PX * (k < 5 ? 2 : 1)); }
-    sprite(st, x, y, w.scale * (1 + Math.sin(pop * Math.PI) * .35), -climb * .3);
+    if (rest > 0 && from) { c.fillStyle = "#e9eef6"; for (let k = 0; k < 4; k++) c.fillRect(snap(x + (k - 1.5) * (22 + (1 - rest / .1) * 14)), snap(w.flyerY + foot() - 6 - (k % 3) * 4), 6, 6); }
+    sprite(() => goat(hop, st === 5), x, y, w.scale, (q ? -.28 * Math.cos(q * Math.PI) : 0) * side, side);
+  }
+  // whoever else lives at this height passes by once; false when they have left the screen
+  function visitor([st, born]) {
+    const s = st === 0 ? .42 : .55, x = (t - born) * [95, 95, 125, 115, 170, 150][st] - 70, y = w.flyerY - 74 * w.scale + Math.sin(t * 1.7) * 12 - (st === 5 ? x * .12 : 0);
+    if (st === 4) { c.fillStyle = "#fff"; for (let k = 0; k < 9; k++) c.fillRect(snap(x - 38 - k * 14), snap(y + 6 + k), 9, PX); }
+    sprite(FLY[st], x, y, s, 0, 1); return x < W + 190;
   }
   w.scale = 1;
   // draw the flyer small, harden its edges and give it a one-pixel outline
   const N = 112, sc = document.createElement("canvas"); sc.width = sc.height = N; const sg = sc.getContext("2d", { willReadFrequently: true });
-  function sprite(st, x, y, s, turn) {
-    const main = c; c = sg; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, N, N); c.translate(N / 2, N / 2); c.rotate(turn); c.scale(s / PX, s / PX); FLY[st](); c = main;
+  function sprite(draw, x, y, s, turn, dir) {
+    const main = c; c = sg; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, N, N); c.translate(N / 2, N / 2); c.rotate(turn); c.scale(s / PX * dir, s / PX); draw(); c = main;
     const im = sg.getImageData(0, 0, N, N), d = im.data, on = new Uint8Array(N * N);
     for (let i = 0; i < on.length; i++) { on[i] = d[i * 4 + 3] > 115 ? 1 : 0; d[i * 4 + 3] = on[i] * 255; }
     for (let i = N; i < on.length - N; i++) if (!on[i] && (on[i - 1] || on[i + 1] || on[i - N] || on[i + N])) { d[i * 4] = 20; d[i * 4 + 1] = 35; d[i * 4 + 2] = 59; d[i * 4 + 3] = 255; }
@@ -318,15 +383,22 @@ const World = (() => {
     cv.width = Math.ceil(W / PX); cv.height = Math.ceil(H / PX); cv.style.width = cv.width * PX + "px"; cv.style.height = cv.height * PX + "px"; c.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
   }
   w.draw = () => {
-    sky(); sun(); space(); moon(); earth(); mountains(); clouds(false); hills(); trees(false); trees(true); garden(); grass(false); extras(); flyer(); grass(true); clouds(true); pixelate();
+    const drift = (fn, ...a) => { moving = true; fn(...a); moving = false; };
+    sky(); sun(); space(); moon(); drift(earth); mountains(); drift(clouds, false); hills(); trees(false); trees(true); garden(); extras(); crag(); grass(false); drift(clouds, true); ledges(); climber(); grass(true); pixelate();
   };
+  // climb one ledge at a time; a long way down goes quickly
+  function step(dt) {
+    const goal = Math.round(Math.min(w.target, TOP) / STEP);
+    if (rest > 0) { rest = Math.max(0, rest - dt); return; }
+    if (from === to) { if (from === goal) return; const left = Math.abs(goal - from); to = from + Math.sign(goal - from); side = ledgeX(to) < ledgeX(from) ? -1 : 1; w.pace = to < from ? .06 : left > 8 ? .18 : left > 5 ? .32 : .46; q = 0; }
+    q = Math.min(1, q + dt / w.pace); w.p = (from + (to - from) * q * q * (3 - 2 * q)) * STEP;
+    if (q === 1) { if (to > from) rest = w.pace < .2 ? .02 : .1; from = to; q = 0; w.p = from * STEP; }
+  }
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; t += dt * (calm ? .3 : 1);
-    const gap = w.target - w.p;
-    w.p = Math.abs(gap) < .002 ? w.target : w.p + Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.max(.12, Math.min(w.rate, Math.abs(gap) * 1.8)));
-    pop = Math.max(0, pop - dt * 1.6); w.draw(); if (w.onFrame) w.onFrame(w.p); requestAnimationFrame(frame);
+    step(dt); pop = Math.max(0, pop - dt * 1.6); w.draw(); if (w.onFrame) w.onFrame(w.p); requestAnimationFrame(frame);
   }
-  w.jump = p => { w.p = w.target = p; shown = clamp(Math.floor(p + .001), 0, 5); };
+  w.jump = p => { from = to = Math.round(Math.min(p, TOP) / STEP); q = rest = 0; w.p = w.target = from * STEP; shown = clamp(Math.floor(w.p + .001), 0, 5); pop = 0; guests = [[shown, t]]; };
   w.start = () => { size(); addEventListener("resize", size); w.draw(); requestAnimationFrame(frame); };
   return w;
 })();
