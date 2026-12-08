@@ -38,13 +38,13 @@ function sendDailies() {   // nothing leaves this device until the player picks 
 }
 
 // ---- Screen ----
-const B = { tab: "groups", name: store.get("name", ""), groups: [], code: store.get("group", ""), span: "today", rows: null, adding: false, loaded: false, invite: "" };
+const B = { tab: "groups", name: store.get("name", ""), groups: [], code: store.get("group", ""), span: "today", rows: null, form: "", loaded: false, invite: "" };
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const pick = (items, now, set) => items.map(([k, label]) => { const b = el("button", { type: "button", textContent: label, onclick: () => set(k) }); b.setAttribute("aria-pressed", k === now); return b; });
 let visit = 0;   // ignore replies that arrive after the player moved on
 function note(m) { $("bmsg").textContent = m; }
 
-function openBoard() { World.jump(0); show("board"); keepDaily(); note(""); B.adding = false; B.rows = null; drawBoard(); load(); $("bhome").focus({ preventScroll: true }); }
+function openBoard() { World.jump(0); show("board"); keepDaily(); note(""); B.form = B.invite ? "join" : ""; B.rows = null; $("board").scrollTop = 0; drawBoard(); load(); $("bhome").focus({ preventScroll: true }); }
 async function load() {
   const v = ++visit;
   try {
@@ -65,17 +65,42 @@ async function loadRows(v = ++visit) {
 function retry() { B.failed = false; note(""); drawBoard(); load(); }
 
 function drawBoard() {
+  $("board").classList.toggle("asking", !!B.form); $("btitle").textContent = B.form ? FORMS[B.form].title : "Leaderboard"; $("btabs").hidden = !!B.form;
+  if (B.form) { if ($("bbody").firstChild?.dataset?.form !== B.form) $("bbody").replaceChildren(askFor(B.form)); return place(); }   // a reply arriving late never clears what's being typed
   $("btabs").replaceChildren(...pick([["groups", "Groups"], ["mine", "My scores"]], B.tab, k => { B.tab = k; note(""); drawBoard(); }));
-  $("bbody").replaceChildren(...(B.tab === "mine" ? mine() : B.failed ? [el("button", { className: "go", textContent: "Try again", onclick: retry })] : !B.loaded ? [el("p", { textContent: "Loading..." })] : B.adding || B.invite || !B.groups.length ? adding() : group()));
+  $("bbody").replaceChildren(...(B.tab === "mine" ? mine() : B.failed ? [el("button", { className: "go", textContent: "Try again", onclick: retry })] : !B.loaded ? [el("p", { textContent: "Loading..." })] : B.groups.length ? group() : [opener("join"), opener("create")]));
   place();
+}
+// ---- Short forms, one at a time, so everything stays above the phone's keyboard ----
+const FORMS = {
+  join: { title: "Join a group", label: "Group code", max: 12, button: "Join", go: (n, v) => api("join", { p_name: n, p_code: v }) },
+  create: { title: "Start a group", label: "Group name", max: 24, button: "Create", go: (n, v) => api("create", { p_name: n, p_group: v }) },
+  name: { title: "Your name", button: "Save" }
+};
+function openForm(k) { B.form = k; note(""); $("board").scrollTop = 0; drawBoard(); $("bbody").querySelector("input")?.focus({ preventScroll: true }); }
+function closeForm() { B.form = B.invite = ""; document.activeElement?.blur(); note(""); drawBoard(); }
+const opener = k => el("button", { className: "go", textContent: FORMS[k].title, onclick: () => openForm(k) });
+function box(label, max, value) { const i = el("input", { maxLength: max, placeholder: label, value, autocomplete: "off", spellcheck: false, enterKeyHint: "go" }); i.setAttribute("aria-label", label); return i; }
+function askFor(k) {
+  const F = FORMS[k], who = k === "name" || !B.name ? box("Your name", 16, B.name) : null, what = F.go ? box(F.label, F.max, k === "join" ? B.invite : "") : null;
+  const f = el("form", { className: "asked", autocomplete: "off" }, ...[who, what].filter(Boolean),
+    el("div", { className: "two" }, el("button", { type: "button", className: "plain", textContent: "Cancel", onclick: closeForm }), el("button", { className: "go", textContent: F.button })));
+  f.dataset.form = k;
+  f.onsubmit = e => {
+    e.preventDefault(); const empty = [who, what].find(i => i && !i.value.trim()); if (empty) return empty.focus();
+    submit(f, async () => {
+      if (!store.get("player", null)) newPlayer();
+      if (!what) { B.name = await api("name", { p_name: who.value }); store.set("name", B.name); closeForm(); return load(); }
+      B.code = await F.go(who ? who.value : B.name, what.value); B.span = "today"; B.tab = "groups"; B.loaded = false; history.replaceState(null, "", location.pathname); closeForm(); await load();
+    });
+  };
+  return f;
 }
 function mine() {
   const days = store.get("days", {}), all = Object.values(days).map(sum), now = days[today()], best = Math.max(store.get("best", 0), ...all, 0);
   const stat = (label, value) => el("div", { className: "stat" }, label, el("b", { textContent: value }));
-  const f = el("form", { className: "named", autocomplete: "off" }, nameBox(), el("button", { className: "go", textContent: "Save" }));
-  f.onsubmit = e => { e.preventDefault(); submit(f, async () => { await saveName(f.elements.name.value); drawBoard(); note("Saved."); }); };
   return [el("div", { className: "stats" }, stat("Today's daily", now ? sum(now) : "Not yet"), stat("All dailies", sum(all)),
-    stat("Highest climb", best ? `${BADGE[stageOf(best / 100)]} ${height(miles(best / 100))}` : "None yet"), stat("Climbs", store.get("climbs", 0) + all.length)), el("h2", { textContent: "Your name" }), f];
+    stat("Highest climb", best ? `${BADGE[stageOf(best / 100)]} ${height(miles(best / 100))}` : "None yet"), stat("Climbs", store.get("climbs", 0) + all.length)), el("button", { className: "go", textContent: B.name ? `Change name: ${B.name}` : "Pick a name", onclick: () => openForm("name") })];
 }
 function group() {
   const key = B.span === "today" ? "today" : "total", rows = B.rows && [...B.rows].sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1) || a.name.localeCompare(b.name));
@@ -91,32 +116,10 @@ function group() {
   const tabs = el("div", { className: "cats mygroups" }, ...pick(B.groups.map(g => [g.code, g.name]), B.code, k => { B.code = k; note(""); loadRows().catch(fail); }));
   return [tabs, el("div", { className: "cats two" }, ...pick([["today", "Today's daily"], ["all", "All dailies"]], B.span, k => { B.span = k; drawBoard(); })),
     rows ? list : el("p", { textContent: "Loading..." }), invite,
-    el("div", { className: "two" }, el("button", { className: "plain", textContent: "Add a group", onclick: () => { B.adding = true; note(""); drawBoard(); } }), leave)];
+    el("div", { className: "two" }, ...["join", "create"].map(k => el("button", { className: "plain", textContent: FORMS[k].title, onclick: () => openForm(k) }))), leave];
 }
 function fail(e) { note(e.message); B.failed = true; drawBoard(); }
-function nameBox() { const i = el("input", { name: "name", value: B.name, maxLength: 16, placeholder: "Your name", autocomplete: "off", spellcheck: false }); i.setAttribute("aria-label", "Your name"); return i; }
-function adding() {
-  const who = nameBox(), out = [];
-  if (!B.name) out.push(el("h2", { textContent: "Your name" }), el("div", { className: "named" }, who));
-  const form = (title, label, button, max, value, go) => {
-    const i = el("input", { maxLength: max, placeholder: label, value, autocomplete: "off", spellcheck: false }), f = el("form", { className: "named", autocomplete: "off" }, i, el("button", { className: "go", textContent: button }));
-    i.setAttribute("aria-label", label);
-    f.onsubmit = e => {
-      e.preventDefault(); if (!who.value.trim()) { note("Add your name first."); return who.focus(); } if (!i.value.trim()) return i.focus();
-      submit(f, async () => {
-        if (!store.get("player", null)) newPlayer();
-        B.code = await go(who.value, i.value); B.adding = false; B.invite = ""; B.span = "today"; history.replaceState(null, "", location.pathname); await load();
-      });
-    };
-    out.push(el("h2", { textContent: title }), f);
-  };
-  form("Join a group", "Group code", "Join", 12, B.invite, (n, v) => api("join", { p_name: n, p_code: v }));
-  form("Start a group", "Group name", "Create", 24, "", (n, v) => api("create", { p_name: n, p_group: v }));
-  if (B.groups.length) out.push(el("button", { className: "plain", textContent: "Cancel", onclick: () => { B.adding = false; B.invite = ""; note(""); drawBoard(); } }));
-  return out;
-}
 function newPlayer() { store.set("player", [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join("")); }
-async function saveName(n) { if (!store.get("player", null)) newPlayer(); B.name = await api("name", { p_name: n }); store.set("name", B.name); B.loaded = false; load(); }
 async function submit(box, work) {   // one request at a time, with any problem shown under the title
   if (box.dataset.busy) return; box.dataset.busy = 1; note("");
   try { await work(); } catch (e) { note(e.message); if (e.code === "not_member") load(); } finally { delete box.dataset.busy; }

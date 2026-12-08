@@ -102,9 +102,10 @@ function show(id) { for (const s of ["menu", "fly", "end", "board"]) $(s).hidden
 function panel(id) { for (const s of ["ask", "reveal"]) $(s).hidden = s !== id; place(); }
 function place() {   // keep the goat centred in whatever space the panels leave
   const gap = [...document.querySelectorAll(".gap")].find(g => g.offsetParent); if (!gap) return;
-  const r = gap.getBoundingClientRect(); World.flyerY = r.top + r.height * .6; World.scale = Math.max(.62, Math.min(1.1, r.height / 190));
+  const r = gap.getBoundingClientRect(); World.flyerY = r.top - $("sky").getBoundingClientRect().top + $("board").scrollTop + r.height * .6; World.scale = Math.max($("app").classList.contains("tight") ? .5 : .62, Math.min(1.1, r.height / 190));
 }
-function fit() { const v = window.visualViewport; if (v) { $("app").style.height = v.height + "px"; $("app").style.transform = `translateY(${v.offsetTop}px)`; } place(); }
+// a phone keyboard slides the page up, so the game and the sky follow it
+function fit() { const v = window.visualViewport; if (v) { $("app").classList.toggle("tight", v.height < 500); $("app").style.height = v.height + "px"; $("app").style.transform = $("sky").style.transform = `translateY(${v.offsetTop}px)`; } place(); }
 
 const today = () => { const d = new Date(), q = new URLSearchParams(location.search).get("day"), m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(q || ""); return m ? Date.UTC(m[1], m[2] - 1, m[3]) / 864e5 : Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };   // ?day=2026-12-25 previews another day
 const dayName = n => new Date(n * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });

@@ -76,7 +76,10 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
 .recap b{font-variant-numeric:tabular-nums}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two .plain{margin:0;border:2px solid var(--line);text-decoration:none}
-#board .panel{flex:0 1 auto}
+#board{overflow-y:auto;scrollbar-width:none}
+#board::-webkit-scrollbar{display:none}
+#board .panel{max-height:none;overflow:visible}
+#board.asking .gap{min-height:8px}
 #board .big{font-size:39px;margin-bottom:8px}
 #board .hud{display:flex}
 .cats.two{grid-template-columns:1fr 1fr;margin-bottom:10px}
@@ -85,10 +88,12 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
 .mygroups button:only-child{grid-column:1/-1}
 #bmsg{font-weight:700;color:var(--pink)}
 #bmsg:not(:empty){margin-bottom:10px}
-#bbody h2{margin:12px 0 6px}
-.named{display:flex}
-#board .named .go{min-width:96px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.asked{flex-direction:column}
+.asked input{flex:none}
+#board .asked .two .plain{margin:0}
+#board .asked .go{width:100%}
+#bbody>.go+.go{margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .stat{background:var(--wash);padding:8px 12px;font-size:14px;color:var(--soft)}
 .stat b{display:block;font:400 25px/1.2 var(--display);color:var(--ink)}
 .ranks{list-style:none;margin:0 0 12px;padding:0}
@@ -103,6 +108,24 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
 @media(max-height:800px){h1{font-size:clamp(58px,18vw,76px);white-space:nowrap;padding-top:8px}#menu .gap{min-height:84px}#menu .cats,#menu .diff,.go.day{margin-bottom:10px}#menu h2{margin-bottom:4px}#menu .panel{padding:12px 14px}#menu .go{min-height:48px;font-size:25px}#menu .cats button,#menu .diff button{min-height:44px}}
 @media(max-height:590px){#menu h1{font-size:54px}#menu .gap{min-height:62px}#menu .panel{padding:8px 12px}#menu .go{min-height:42px;font-size:23px;border-bottom-width:4px!important}#menu .cats button,#menu .diff button{min-height:38px}#menu .cats,#menu .diff,.go.day{margin-bottom:6px}#menu .cats,#menu .diff{gap:6px}#menu h2{font-size:20px;margin-bottom:2px}#board-open{margin-top:6px}}
 @media(max-height:560px){.chip{padding:4px 10px}.gap{min-height:74px}.panel{padding:12px}.time{margin-bottom:8px;height:10px}blockquote{font-size:18px;margin:3px 0 8px}blockquote.long{font-size:16px}.slot{min-height:46px;padding:4px 9px}.under{margin-top:0}}
+/* a phone keyboard is open: game.js adds .tight when little height is left */
+.tight#app{padding-bottom:6px}
+.tight .gap{flex:0 99999 52px;min-height:0!important}
+.tight .chip{padding:4px 10px}
+.tight #feet,.tight .asking .hud{display:none}
+.tight .quit{min-height:34px}
+.tight #ask,.tight #board.asking .panel{flex:0 1 auto;padding:8px 12px;overflow:auto}
+.tight .time{height:8px;margin-bottom:6px}
+.tight .meta{font-size:13px;line-height:18px}
+.tight blockquote{font-size:19px;margin:3px 0 7px}
+.tight blockquote.long{font-size:16px}
+.tight #slots{gap:6px;margin-bottom:8px}
+.tight #slots .slot{min-height:0;padding:3px 8px;font-size:13px;line-height:1.25}
+.tight #slots .slot,.tight #slots .slot b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tight #slots .slot b{font-size:15px}
+.tight #form input,.tight #form .go{height:46px;min-height:46px}
+.tight .under{min-height:34px;margin-top:2px}
+.tight .under button{min-height:34px}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
 </style>
 </head>
@@ -166,7 +189,7 @@ form .go{width:auto;min-height:50px;padding:4px 16px 0;font-size:24px;}
     <div class="hud"><button class="quit" id="bhome">Back to home</button></div>
     <div class="gap"></div>
     <div class="panel">
-      <p class="big">Leaderboard</p>
+      <p class="big" id="btitle">Leaderboard</p>
       <div class="cats two" id="btabs"></div>
       <p id="bmsg" role="status"></p>
       <div id="bbody"></div>
